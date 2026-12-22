@@ -1,0 +1,15 @@
+{
+  "sourcePathWithSpaces": true,
+  "source": {
+    "source-npm-ci": 0,
+    "source-build": 0,
+    "source-typecheck": 0,
+    "source-tests": 0
+  },
+  "dist": {
+    "import": 0,
+    "importOutput": "{\"decision\":\"blocked\",\"reason\":\"approval\"}",
+    "cli": 0,
+    "cliOutput": "{\"decision\":\"blocked\",\"reason\":\"approval\"}"
+  }
+}

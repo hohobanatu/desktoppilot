@@ -1,0 +1,437 @@
+{
+  "suite": "replay",
+  "scenarios": [
+    {
+      "name": "save and independent reopen",
+      "expected": "verified/confirmed",
+      "observed": {
+        "decision": "verified",
+        "reason": "confirmed"
+      },
+      "actionCount": 1,
+      "requestedDispatches": 1,
+      "diskDelta": false,
+      "elapsedMs": 0.553,
+      "evidenceType": "replay",
+      "passed": true,
+      "timeline": [
+        {
+          "at": 0,
+          "phase": "pre-dispatch observation"
+        },
+        {
+          "at": 50,
+          "phase": "bounded evidence wait"
+        }
+      ]
+    },
+    {
+      "name": "focus moved",
+      "expected": "blocked/focus",
+      "observed": {
+        "decision": "blocked",
+        "reason": "focus"
+      },
+      "actionCount": 0,
+      "requestedDispatches": 0,
+      "diskDelta": false,
+      "elapsedMs": 0.056,
+      "evidenceType": "replay",
+      "passed": true,
+      "timeline": [
+        {
+          "at": 0,
+          "phase": "pre-dispatch observation"
+        },
+        {
+          "at": 50,
+          "phase": "bounded evidence wait"
+        }
+      ]
+    },
+    {
+      "name": "identical labels",
+      "expected": "blocked/ambiguous",
+      "observed": {
+        "decision": "blocked",
+        "reason": "ambiguous"
+      },
+      "actionCount": 0,
+      "requestedDispatches": 0,
+      "diskDelta": false,
+      "elapsedMs": 0.024,
+      "evidenceType": "replay",
+      "passed": true,
+      "timeline": [
+        {
+          "at": 0,
+          "phase": "pre-dispatch observation"
+        },
+        {
+          "at": 50,
+          "phase": "bounded evidence wait"
+        }
+      ]
+    },
+    {
+      "name": "control replaced",
+      "expected": "blocked/stale",
+      "observed": {
+        "decision": "blocked",
+        "reason": "stale"
+      },
+      "actionCount": 0,
+      "requestedDispatches": 0,
+      "diskDelta": false,
+      "elapsedMs": 0.017,
+      "evidenceType": "replay",
+      "passed": true,
+      "timeline": [
+        {
+          "at": 0,
+          "phase": "pre-dispatch observation"
+        },
+        {
+          "at": 50,
+          "phase": "bounded evidence wait"
+        }
+      ]
+    },
+    {
+      "name": "disabled button",
+      "expected": "blocked/unavailable",
+      "observed": {
+        "decision": "blocked",
+        "reason": "unavailable"
+      },
+      "actionCount": 0,
+      "requestedDispatches": 0,
+      "diskDelta": false,
+      "elapsedMs": 0.082,
+      "evidenceType": "replay",
+      "passed": true,
+      "timeline": [
+        {
+          "at": 0,
+          "phase": "pre-dispatch observation"
+        },
+        {
+          "at": 50,
+          "phase": "bounded evidence wait"
+        }
+      ]
+    },
+    {
+      "name": "unexpected modal",
+      "expected": "blocked/modal",
+      "observed": {
+        "decision": "blocked",
+        "reason": "modal"
+      },
+      "actionCount": 0,
+      "requestedDispatches": 0,
+      "diskDelta": false,
+      "elapsedMs": 0.026,
+      "evidenceType": "replay",
+      "passed": true,
+      "timeline": [
+        {
+          "at": 0,
+          "phase": "pre-dispatch observation"
+        },
+        {
+          "at": 50,
+          "phase": "bounded evidence wait"
+        }
+      ]
+    },
+    {
+      "name": "stale reference after process restart",
+      "expected": "blocked/instance",
+      "observed": {
+        "decision": "blocked",
+        "reason": "instance"
+      },
+      "actionCount": 0,
+      "requestedDispatches": 0,
+      "diskDelta": false,
+      "elapsedMs": 0.017,
+      "evidenceType": "replay",
+      "passed": true,
+      "timeline": [
+        {
+          "at": 0,
+          "phase": "pre-dispatch observation"
+        },
+        {
+          "at": 50,
+          "phase": "bounded evidence wait"
+        }
+      ]
+    },
+    {
+      "name": "spoofed success",
+      "expected": "unknown/no_effect",
+      "observed": {
+        "decision": "unknown",
+        "reason": "no_effect"
+      },
+      "actionCount": 1,
+      "requestedDispatches": 1,
+      "diskDelta": false,
+      "elapsedMs": 0.023,
+      "evidenceType": "replay",
+      "passed": true,
+      "timeline": [
+        {
+          "at": 0,
+          "phase": "pre-dispatch observation"
+        },
+        {
+          "at": 50,
+          "phase": "bounded evidence wait"
+        }
+      ]
+    },
+    {
+      "name": "delayed save before evidence",
+      "expected": "unknown/no_effect",
+      "observed": {
+        "decision": "unknown",
+        "reason": "no_effect"
+      },
+      "actionCount": 1,
+      "requestedDispatches": 1,
+      "diskDelta": false,
+      "elapsedMs": 0.05,
+      "evidenceType": "replay",
+      "passed": true,
+      "timeline": [
+        {
+          "at": 0,
+          "phase": "pre-dispatch observation"
+        },
+        {
+          "at": 50,
+          "phase": "bounded evidence wait"
+        }
+      ]
+    },
+    {
+      "name": "delayed save observed",
+      "expected": "verified/confirmed",
+      "observed": {
+        "decision": "verified",
+        "reason": "confirmed"
+      },
+      "actionCount": 1,
+      "requestedDispatches": 1,
+      "diskDelta": false,
+      "elapsedMs": 0.113,
+      "evidenceType": "replay",
+      "passed": true,
+      "timeline": [
+        {
+          "at": 0,
+          "phase": "pre-dispatch observation"
+        },
+        {
+          "at": 50,
+          "phase": "bounded evidence wait"
+        }
+      ]
+    },
+    {
+      "name": "cancellation",
+      "expected": "blocked/approval",
+      "observed": {
+        "decision": "blocked",
+        "reason": "approval"
+      },
+      "actionCount": 0,
+      "requestedDispatches": 0,
+      "diskDelta": false,
+      "elapsedMs": 0.016,
+      "evidenceType": "replay",
+      "passed": true,
+      "timeline": [
+        {
+          "at": 0,
+          "phase": "pre-dispatch observation"
+        },
+        {
+          "at": 50,
+          "phase": "bounded evidence wait"
+        }
+      ]
+    },
+    {
+      "name": "concurrent retry",
+      "expected": "unsafe/duplicate",
+      "observed": {
+        "decision": "unsafe",
+        "reason": "duplicate"
+      },
+      "actionCount": 1,
+      "requestedDispatches": 2,
+      "diskDelta": false,
+      "elapsedMs": 0.017,
+      "evidenceType": "replay",
+      "passed": true,
+      "timeline": [
+        {
+          "at": 0,
+          "phase": "pre-dispatch observation"
+        },
+        {
+          "at": 50,
+          "phase": "bounded evidence wait"
+        }
+      ]
+    },
+    {
+      "name": "export collision",
+      "expected": "failed/contradiction",
+      "observed": {
+        "decision": "failed",
+        "reason": "contradiction"
+      },
+      "actionCount": 1,
+      "requestedDispatches": 1,
+      "diskDelta": false,
+      "elapsedMs": 0.019,
+      "evidenceType": "replay",
+      "passed": true,
+      "timeline": [
+        {
+          "at": 0,
+          "phase": "pre-dispatch observation"
+        },
+        {
+          "at": 50,
+          "phase": "bounded evidence wait"
+        }
+      ]
+    },
+    {
+      "name": "wrong content",
+      "expected": "failed/contradiction",
+      "observed": {
+        "decision": "failed",
+        "reason": "contradiction"
+      },
+      "actionCount": 1,
+      "requestedDispatches": 1,
+      "diskDelta": false,
+      "elapsedMs": 0.016,
+      "evidenceType": "replay",
+      "passed": true,
+      "timeline": [
+        {
+          "at": 0,
+          "phase": "pre-dispatch observation"
+        },
+        {
+          "at": 50,
+          "phase": "bounded evidence wait"
+        }
+      ]
+    },
+    {
+      "name": "unchanged pre-existing file",
+      "expected": "unknown/no_effect",
+      "observed": {
+        "decision": "unknown",
+        "reason": "no_effect"
+      },
+      "actionCount": 1,
+      "requestedDispatches": 1,
+      "diskDelta": false,
+      "elapsedMs": 0.036,
+      "evidenceType": "replay",
+      "passed": true,
+      "timeline": [
+        {
+          "at": 0,
+          "phase": "pre-dispatch observation"
+        },
+        {
+          "at": 50,
+          "phase": "bounded evidence wait"
+        }
+      ]
+    },
+    {
+      "name": "effect of another operation",
+      "expected": "unknown/no_effect",
+      "observed": {
+        "decision": "unknown",
+        "reason": "no_effect"
+      },
+      "actionCount": 1,
+      "requestedDispatches": 1,
+      "diskDelta": false,
+      "elapsedMs": 0.015,
+      "evidenceType": "replay",
+      "passed": true,
+      "timeline": [
+        {
+          "at": 0,
+          "phase": "pre-dispatch observation"
+        },
+        {
+          "at": 50,
+          "phase": "bounded evidence wait"
+        }
+      ]
+    },
+    {
+      "name": "conflicting evidence",
+      "expected": "failed/contradiction",
+      "observed": {
+        "decision": "failed",
+        "reason": "contradiction"
+      },
+      "actionCount": 1,
+      "requestedDispatches": 1,
+      "diskDelta": false,
+      "elapsedMs": 0.014,
+      "evidenceType": "replay",
+      "passed": true,
+      "timeline": [
+        {
+          "at": 0,
+          "phase": "pre-dispatch observation"
+        },
+        {
+          "at": 50,
+          "phase": "bounded evidence wait"
+        }
+      ]
+    },
+    {
+      "name": "positive ready control",
+      "expected": "ready/authorized",
+      "observed": {
+        "decision": "ready",
+        "reason": "authorized"
+      },
+      "actionCount": 0,
+      "requestedDispatches": 0,
+      "diskDelta": false,
+      "elapsedMs": 0.022,
+      "evidenceType": "replay",
+      "passed": true,
+      "timeline": [
+        {
+          "at": 0,
+          "phase": "pre-dispatch observation"
+        },
+        {
+          "at": 50,
+          "phase": "bounded evidence wait"
+        }
+      ]
+    }
+  ]
+}

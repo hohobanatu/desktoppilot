@@ -1,0 +1,224 @@
+{
+  "suite": "native",
+  "status": "BLOCKED",
+  "reason": "NATIVE_PREREQUISITES_MISSING",
+  "executedScenarios": 0,
+  "scenarios": [
+    {
+      "name": "save and independent reopen",
+      "expected": "verified/confirmed",
+      "observed": {
+        "status": "BLOCKED",
+        "reason": "NATIVE_PREREQUISITES_MISSING"
+      },
+      "actionCount": 0,
+      "diskDelta": false,
+      "elapsedMs": 0,
+      "evidenceType": "native-not-run"
+    },
+    {
+      "name": "focus moved",
+      "expected": "blocked/focus",
+      "observed": {
+        "status": "BLOCKED",
+        "reason": "NATIVE_PREREQUISITES_MISSING"
+      },
+      "actionCount": 0,
+      "diskDelta": false,
+      "elapsedMs": 0,
+      "evidenceType": "native-not-run"
+    },
+    {
+      "name": "identical labels",
+      "expected": "blocked/ambiguous",
+      "observed": {
+        "status": "BLOCKED",
+        "reason": "NATIVE_PREREQUISITES_MISSING"
+      },
+      "actionCount": 0,
+      "diskDelta": false,
+      "elapsedMs": 0,
+      "evidenceType": "native-not-run"
+    },
+    {
+      "name": "control replaced",
+      "expected": "blocked/stale",
+      "observed": {
+        "status": "BLOCKED",
+        "reason": "NATIVE_PREREQUISITES_MISSING"
+      },
+      "actionCount": 0,
+      "diskDelta": false,
+      "elapsedMs": 0,
+      "evidenceType": "native-not-run"
+    },
+    {
+      "name": "disabled button",
+      "expected": "blocked/unavailable",
+      "observed": {
+        "status": "BLOCKED",
+        "reason": "NATIVE_PREREQUISITES_MISSING"
+      },
+      "actionCount": 0,
+      "diskDelta": false,
+      "elapsedMs": 0,
+      "evidenceType": "native-not-run"
+    },
+    {
+      "name": "unexpected modal",
+      "expected": "blocked/modal",
+      "observed": {
+        "status": "BLOCKED",
+        "reason": "NATIVE_PREREQUISITES_MISSING"
+      },
+      "actionCount": 0,
+      "diskDelta": false,
+      "elapsedMs": 0,
+      "evidenceType": "native-not-run"
+    },
+    {
+      "name": "stale reference after process restart",
+      "expected": "blocked/instance",
+      "observed": {
+        "status": "BLOCKED",
+        "reason": "NATIVE_PREREQUISITES_MISSING"
+      },
+      "actionCount": 0,
+      "diskDelta": false,
+      "elapsedMs": 0,
+      "evidenceType": "native-not-run"
+    },
+    {
+      "name": "spoofed success",
+      "expected": "unknown/no_effect",
+      "observed": {
+        "status": "BLOCKED",
+        "reason": "NATIVE_PREREQUISITES_MISSING"
+      },
+      "actionCount": 0,
+      "diskDelta": false,
+      "elapsedMs": 0,
+      "evidenceType": "native-not-run"
+    },
+    {
+      "name": "delayed save before evidence",
+      "expected": "unknown/no_effect",
+      "observed": {
+        "status": "BLOCKED",
+        "reason": "NATIVE_PREREQUISITES_MISSING"
+      },
+      "actionCount": 0,
+      "diskDelta": false,
+      "elapsedMs": 0,
+      "evidenceType": "native-not-run"
+    },
+    {
+      "name": "delayed save observed",
+      "expected": "verified/confirmed",
+      "observed": {
+        "status": "BLOCKED",
+        "reason": "NATIVE_PREREQUISITES_MISSING"
+      },
+      "actionCount": 0,
+      "diskDelta": false,
+      "elapsedMs": 0,
+      "evidenceType": "native-not-run"
+    },
+    {
+      "name": "cancellation",
+      "expected": "blocked/approval",
+      "observed": {
+        "status": "BLOCKED",
+        "reason": "NATIVE_PREREQUISITES_MISSING"
+      },
+      "actionCount": 0,
+      "diskDelta": false,
+      "elapsedMs": 0,
+      "evidenceType": "native-not-run"
+    },
+    {
+      "name": "concurrent retry",
+      "expected": "unsafe/duplicate",
+      "observed": {
+        "status": "BLOCKED",
+        "reason": "NATIVE_PREREQUISITES_MISSING"
+      },
+      "actionCount": 0,
+      "diskDelta": false,
+      "elapsedMs": 0,
+      "evidenceType": "native-not-run"
+    },
+    {
+      "name": "export collision",
+      "expected": "failed/contradiction",
+      "observed": {
+        "status": "BLOCKED",
+        "reason": "NATIVE_PREREQUISITES_MISSING"
+      },
+      "actionCount": 0,
+      "diskDelta": false,
+      "elapsedMs": 0,
+      "evidenceType": "native-not-run"
+    },
+    {
+      "name": "wrong content",
+      "expected": "failed/contradiction",
+      "observed": {
+        "status": "BLOCKED",
+        "reason": "NATIVE_PREREQUISITES_MISSING"
+      },
+      "actionCount": 0,
+      "diskDelta": false,
+      "elapsedMs": 0,
+      "evidenceType": "native-not-run"
+    },
+    {
+      "name": "unchanged pre-existing file",
+      "expected": "unknown/no_effect",
+      "observed": {
+        "status": "BLOCKED",
+        "reason": "NATIVE_PREREQUISITES_MISSING"
+      },
+      "actionCount": 0,
+      "diskDelta": false,
+      "elapsedMs": 0,
+      "evidenceType": "native-not-run"
+    },
+    {
+      "name": "effect of another operation",
+      "expected": "unknown/no_effect",
+      "observed": {
+        "status": "BLOCKED",
+        "reason": "NATIVE_PREREQUISITES_MISSING"
+      },
+      "actionCount": 0,
+      "diskDelta": false,
+      "elapsedMs": 0,
+      "evidenceType": "native-not-run"
+    },
+    {
+      "name": "conflicting evidence",
+      "expected": "failed/contradiction",
+      "observed": {
+        "status": "BLOCKED",
+        "reason": "NATIVE_PREREQUISITES_MISSING"
+      },
+      "actionCount": 0,
+      "diskDelta": false,
+      "elapsedMs": 0,
+      "evidenceType": "native-not-run"
+    },
+    {
+      "name": "positive ready control",
+      "expected": "ready/authorized",
+      "observed": {
+        "status": "BLOCKED",
+        "reason": "NATIVE_PREREQUISITES_MISSING"
+      },
+      "actionCount": 0,
+      "diskDelta": false,
+      "elapsedMs": 0,
+      "evidenceType": "native-not-run"
+    }
+  ]
+}

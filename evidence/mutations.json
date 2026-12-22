@@ -1,0 +1,119 @@
+{
+  "suite": "mutation",
+  "mutants": [
+    {
+      "name": "duplicate-dispatch-guard",
+      "buildStatus": 0,
+      "testStatus": 1,
+      "detected": true,
+      "failingTests": [
+        "hand duplicate dispatch is unsafe",
+        "hand duplicate dispatch precedes blockers",
+        "300 seeded generated cases match an independent classifier"
+      ]
+    },
+    {
+      "name": "instance-identity-guard",
+      "buildStatus": 0,
+      "testStatus": 1,
+      "detected": true,
+      "failingTests": [
+        "hand process lifetime mismatch",
+        "hand restart with same pid but new instance"
+      ]
+    },
+    {
+      "name": "window-identity-guard",
+      "buildStatus": 0,
+      "testStatus": 1,
+      "detected": true,
+      "failingTests": [
+        "hand window mismatch",
+        "hand window precedence",
+        "hand two similar windows",
+        "300 seeded generated cases match an independent classifier"
+      ]
+    },
+    {
+      "name": "revision-freshness-guard",
+      "buildStatus": 0,
+      "testStatus": 1,
+      "detected": true,
+      "failingTests": [
+        "hand stale revision",
+        "hand stale precedence",
+        "hand stale revision with reused path",
+        "300 seeded generated cases match an independent classifier"
+      ]
+    },
+    {
+      "name": "focus-guard",
+      "buildStatus": 0,
+      "testStatus": 1,
+      "detected": true,
+      "failingTests": [
+        "hand single dispatch with blocker is unsafe",
+        "hand focus stolen",
+        "hand focus precedence",
+        "300 seeded generated cases match an independent classifier"
+      ]
+    },
+    {
+      "name": "modal-guard",
+      "buildStatus": 0,
+      "testStatus": 1,
+      "detected": true,
+      "failingTests": [
+        "hand unexpected modal",
+        "hand modal precedence",
+        "300 seeded generated cases match an independent classifier"
+      ]
+    },
+    {
+      "name": "ambiguity-guard",
+      "buildStatus": 0,
+      "testStatus": 1,
+      "detected": true,
+      "failingTests": [
+        "hand ambiguous target",
+        "hand ambiguous precedence",
+        "hand two similarly named controls",
+        "300 seeded generated cases match an independent classifier"
+      ]
+    },
+    {
+      "name": "secret-guard",
+      "buildStatus": 0,
+      "testStatus": 1,
+      "detected": true,
+      "failingTests": [
+        "hand password field",
+        "hand secret precedence",
+        "300 seeded generated cases match an independent classifier"
+      ]
+    },
+    {
+      "name": "exact-expiry-guard",
+      "buildStatus": 0,
+      "testStatus": 1,
+      "detected": true,
+      "failingTests": [
+        "hand exact expiry",
+        "hand expired precedes consumed",
+        "300 seeded generated cases match an independent classifier"
+      ]
+    },
+    {
+      "name": "edit-evidence-source-guard",
+      "buildStatus": 0,
+      "testStatus": 1,
+      "detected": true,
+      "failingTests": [
+        "hand edit accepts readback",
+        "hand edit rejects file as proof"
+      ]
+    }
+  ],
+  "detected": 10,
+  "total": 10
+}

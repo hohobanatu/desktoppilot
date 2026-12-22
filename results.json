@@ -1,0 +1,178 @@
+{
+  "schema": "desktoppilot-results@1",
+  "status": "PASS_WITH_BLOCKED_NATIVE",
+  "core": {
+    "handCases": 68,
+    "generatedCases": 300,
+    "offlineTests": 105,
+    "offlinePassed": 105,
+    "offlineFailed": 0,
+    "falsePositives": 0,
+    "falseNegatives": 0
+  },
+  "replay": {
+    "scenarios": 18,
+    "passed": 18,
+    "duplicateWrites": 0
+  },
+  "native": {
+    "status": "BLOCKED",
+    "reason": "NATIVE_PREREQUISITES_MISSING",
+    "executedScenarios": 0,
+    "blockedScenarios": 18
+  },
+  "mutation": {
+    "detected": 10,
+    "total": 10
+  },
+  "snapshots": [
+    {
+      "changedPercent": 0,
+      "fullBytes": 107111,
+      "deltaBytes": 225,
+      "budgetBytes": 2000000,
+      "truncated": false,
+      "measuredUtf8Bytes": 225
+    },
+    {
+      "changedPercent": 1,
+      "fullBytes": 107111,
+      "deltaBytes": 1349,
+      "budgetBytes": 2000000,
+      "truncated": false,
+      "measuredUtf8Bytes": 1349
+    },
+    {
+      "changedPercent": 10,
+      "fullBytes": 107111,
+      "deltaBytes": 11791,
+      "budgetBytes": 2000000,
+      "truncated": false,
+      "measuredUtf8Bytes": 11791
+    },
+    {
+      "changedPercent": 80,
+      "fullBytes": 107111,
+      "deltaBytes": 95091,
+      "budgetBytes": 2000000,
+      "truncated": false,
+      "measuredUtf8Bytes": 95091
+    }
+  ],
+  "metrics": {
+    "evaluateIterations": 10000,
+    "evaluateElapsedMs": 49.12,
+    "rssBytes": 31895552,
+    "generatedCases": 300,
+    "falsePositives": 0,
+    "falseNegatives": 0,
+    "replayDuplicateWrites": 0,
+    "nativeDuplicateWrites": null,
+    "measurementNote": "False positive and negative counts are from the independent generated-case classifier; native duplicate writes are not measured when native is blocked."
+  },
+  "checks": [
+    {
+      "name": "native-strict",
+      "command": "npm run test:native",
+      "exitCode": 1,
+      "durationMs": 1506.39
+    },
+    {
+      "name": "mutation",
+      "command": "node scripts/mutation.mjs",
+      "exitCode": 0,
+      "durationMs": 11781.54
+    },
+    {
+      "name": "npm-ci",
+      "command": "npm ci --no-audit --no-fund",
+      "exitCode": 0,
+      "durationMs": 950.12
+    },
+    {
+      "name": "build",
+      "command": "npm run build",
+      "exitCode": 0,
+      "durationMs": 1122.72
+    },
+    {
+      "name": "typecheck",
+      "command": "npm run typecheck",
+      "exitCode": 0,
+      "durationMs": 985.59
+    },
+    {
+      "name": "offline-tests",
+      "command": "npm test",
+      "exitCode": 0,
+      "durationMs": 2690.1
+    },
+    {
+      "name": "package-initial",
+      "command": "node scripts/package.mjs",
+      "exitCode": 0,
+      "durationMs": 329.7
+    },
+    {
+      "name": "source-unzip",
+      "command": "unzip source.zip",
+      "exitCode": 0,
+      "durationMs": 27.23
+    },
+    {
+      "name": "source-npm-ci",
+      "command": "source: npm ci --no-audit --no-fund",
+      "exitCode": 0,
+      "durationMs": 1146.6
+    },
+    {
+      "name": "source-build",
+      "command": "source: npm run build",
+      "exitCode": 0,
+      "durationMs": 1223.33
+    },
+    {
+      "name": "source-typecheck",
+      "command": "source: npm run typecheck",
+      "exitCode": 0,
+      "durationMs": 1160.76
+    },
+    {
+      "name": "source-tests",
+      "command": "source: npm test",
+      "exitCode": 0,
+      "durationMs": 2566.01
+    },
+    {
+      "name": "dist-unzip",
+      "command": "unzip dist.zip",
+      "exitCode": 0,
+      "durationMs": 23.9
+    },
+    {
+      "name": "dist-import",
+      "command": "dist: fresh library import",
+      "exitCode": 0,
+      "durationMs": 101.63
+    },
+    {
+      "name": "dist-cli",
+      "command": "dist: node dist/cli.js check",
+      "exitCode": 0,
+      "durationMs": 100.22
+    }
+  ],
+  "artifacts": [
+    "source.zip",
+    "dist.zip",
+    "evidence.zip",
+    "results.json",
+    "verification.log",
+    "SHA256SUMS"
+  ],
+  "limits": [
+    "Native live scenarios are blocked when GTK, AT-SPI, Xvfb, D-Bus, or isolation is unavailable.",
+    "Replay evidence does not prove native race prevention.",
+    "Windows UI Automation and other platforms are not implemented or tested."
+  ]
+}

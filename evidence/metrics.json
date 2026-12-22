@@ -1,0 +1,11 @@
+{
+  "evaluateIterations": 10000,
+  "evaluateElapsedMs": 49.12,
+  "rssBytes": 31895552,
+  "generatedCases": 300,
+  "falsePositives": 0,
+  "falseNegatives": 0,
+  "replayDuplicateWrites": 0,
+  "nativeDuplicateWrites": null,
+  "measurementNote": "False positive and negative counts are from the independent generated-case classifier; native duplicate writes are not measured when native is blocked."
+}

@@ -1,0 +1,37 @@
+{
+  "suite": "snapshots",
+  "measurements": [
+    {
+      "changedPercent": 0,
+      "fullBytes": 107111,
+      "deltaBytes": 225,
+      "budgetBytes": 2000000,
+      "truncated": false,
+      "measuredUtf8Bytes": 225
+    },
+    {
+      "changedPercent": 1,
+      "fullBytes": 107111,
+      "deltaBytes": 1349,
+      "budgetBytes": 2000000,
+      "truncated": false,
+      "measuredUtf8Bytes": 1349
+    },
+    {
+      "changedPercent": 10,
+      "fullBytes": 107111,
+      "deltaBytes": 11791,
+      "budgetBytes": 2000000,
+      "truncated": false,
+      "measuredUtf8Bytes": 11791
+    },
+    {
+      "changedPercent": 80,
+      "fullBytes": 107111,
+      "deltaBytes": 95091,
+      "budgetBytes": 2000000,
+      "truncated": false,
+      "measuredUtf8Bytes": 95091
+    }
+  ]
+}

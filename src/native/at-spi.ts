@@ -1,0 +1,119 @@
+import { spawn } from 'node:child_process';
+import type { ChildProcessWithoutNullStreams } from 'node:child_process';
+import { createInterface } from 'node:readline';
+import { fileURLToPath } from 'node:url';
+import type { Observation } from '../core.js';
+import type { OpaqueReference, ResolvedTarget, Snapshot } from '../port.js';
+import type { NativeTransport } from './adapter.js';
+import { assertNativeIsolation } from './isolation.js';
+
+interface Response {
+  id: number;
+  ok: boolean;
+  value?: unknown;
+  error?: string;
+}
+
+const DEFAULT_BRIDGE = fileURLToPath(new URL('../../native/bridge/at_spi_bridge.py', import.meta.url));
+
+export class AtSpiTransport implements NativeTransport {
+  private readonly process: ChildProcessWithoutNullStreams;
+  private readonly pending = new Map<number, {
+    resolve: (value: unknown) => void;
+    reject: (error: Error) => void;
+    timer: NodeJS.Timeout;
+  }>();
+  private nextId = 1;
+  private closed = false;
+
+  constructor(private readonly env: NodeJS.ProcessEnv) {
+    assertNativeIsolation(env);
+    this.process = spawn('python3', [DEFAULT_BRIDGE], {
+      env,
+      stdio: ['pipe', 'pipe', 'pipe'],
+    });
+    this.process.stderr.on('data', () => undefined);
+    const lines = createInterface({ input: this.process.stdout });
+    lines.on('line', (line) => this.onLine(line));
+    this.process.on('error', () => this.rejectAll(new Error('AT-SPI bridge unavailable')));
+    this.process.on('exit', () => this.rejectAll(new Error('AT-SPI bridge exited')));
+  }
+
+  async inspect(): Promise<Snapshot> {
+    return (await this.call('inspect', {})) as Snapshot;
+  }
+
+  async observe(target?: string): Promise<Observation> {
+    return (await this.call('observe', { target })) as Observation;
+  }
+
+  async resolve(reference: OpaqueReference): Promise<ResolvedTarget> {
+    return (await this.call('resolve', { reference })) as ResolvedTarget;
+  }
+
+  async activate(reference: OpaqueReference): Promise<void> {
+    await this.call('activate', { reference });
+  }
+
+  async waitFor(reference: OpaqueReference, deadline: number): Promise<Observation> {
+    const timeoutMs = Math.max(1, deadline - Date.now() + 1000);
+    return (await this.call('waitFor', { reference, deadline }, timeoutMs)) as Observation;
+  }
+
+  async close(): Promise<void> {
+    if (this.closed) return;
+    this.closed = true;
+    try {
+      await this.call('close', {});
+    } catch {
+      this.process.kill();
+    } finally {
+      this.process.kill();
+      this.rejectAll(new Error('AT-SPI bridge closed'));
+    }
+  }
+
+  private call(method: string, params: Record<string, unknown>, timeoutMs = 5000): Promise<unknown> {
+    if (this.closed && method !== 'close') return Promise.reject(new Error('AT-SPI transport is closed'));
+    const id = this.nextId;
+    this.nextId += 1;
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        this.pending.delete(id);
+        reject(new Error('AT-SPI bridge deadline exceeded'));
+      }, Math.max(1, timeoutMs));
+      this.pending.set(id, { resolve, reject, timer });
+      this.process.stdin.write(`${JSON.stringify({ id, method, params })}\n`, (error) => {
+        if (error) {
+          clearTimeout(timer);
+          this.pending.delete(id);
+          reject(new Error('AT-SPI bridge write failed'));
+        }
+      });
+    });
+  }
+
+  private onLine(line: string): void {
+    let response: Response;
+    try {
+      response = JSON.parse(line) as Response;
+    } catch {
+      this.rejectAll(new Error('AT-SPI bridge protocol error'));
+      return;
+    }
+    const pending = this.pending.get(response.id);
+    if (pending === undefined) return;
+    this.pending.delete(response.id);
+    clearTimeout(pending.timer);
+    if (response.ok) pending.resolve(response.value);
+    else pending.reject(new Error('AT-SPI bridge request failed'));
+  }
+
+  private rejectAll(error: Error): void {
+    for (const pending of this.pending.values()) {
+      clearTimeout(pending.timer);
+      pending.reject(error);
+    }
+    this.pending.clear();
+  }
+}

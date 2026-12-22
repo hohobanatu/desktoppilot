@@ -1,0 +1,22 @@
+DesktopPilot 1.0 verification
+npm run test:native -> exit 1 (1506.39 ms)
+node scripts/mutation.mjs -> exit 0 (11781.54 ms)
+npm ci --no-audit --no-fund -> exit 0 (950.12 ms)
+npm run build -> exit 0 (1122.72 ms)
+npm run typecheck -> exit 0 (985.59 ms)
+npm test -> exit 0 (2690.1 ms)
+node scripts/package.mjs -> exit 0 (329.7 ms)
+unzip source.zip -> exit 0 (27.23 ms)
+source: npm ci --no-audit --no-fund -> exit 0 (1146.6 ms)
+source: npm run build -> exit 0 (1223.33 ms)
+source: npm run typecheck -> exit 0 (1160.76 ms)
+source: npm test -> exit 0 (2566.01 ms)
+unzip dist.zip -> exit 0 (23.9 ms)
+dist: fresh library import -> exit 0 (101.63 ms)
+dist: node dist/cli.js check -> exit 0 (100.22 ms)
+offline tests: 105/105 passed; 0 failed
+replay: 18/18 passed; duplicate writes: 0
+native: BLOCKED; executed: 0; blocked: 18; reason: NATIVE_PREREQUISITES_MISSING
+mutation: 10/10 detected
+clean source extraction path with spaces: true
+Final archives regenerate evidence.zip and SHA256SUMS after all checks
