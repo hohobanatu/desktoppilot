@@ -4,8 +4,8 @@
   "core": {
     "handCases": 68,
     "generatedCases": 300,
-    "offlineTests": 105,
-    "offlinePassed": 105,
+    "offlineTests": 110,
+    "offlinePassed": 110,
     "offlineFailed": 0,
     "falsePositives": 0,
     "falseNegatives": 0
@@ -61,8 +61,8 @@
   ],
   "metrics": {
     "evaluateIterations": 10000,
-    "evaluateElapsedMs": 49.12,
-    "rssBytes": 31895552,
+    "evaluateElapsedMs": 38.4,
+    "rssBytes": 32608256,
     "generatedCases": 300,
     "falsePositives": 0,
     "falseNegatives": 0,
@@ -75,91 +75,91 @@
       "name": "native-strict",
       "command": "npm run test:native",
       "exitCode": 1,
-      "durationMs": 1506.39
+      "durationMs": 1460.68
     },
     {
       "name": "mutation",
       "command": "node scripts/mutation.mjs",
       "exitCode": 0,
-      "durationMs": 11781.54
+      "durationMs": 11658.89
     },
     {
       "name": "npm-ci",
       "command": "npm ci --no-audit --no-fund",
       "exitCode": 0,
-      "durationMs": 950.12
+      "durationMs": 904.28
     },
     {
       "name": "build",
       "command": "npm run build",
       "exitCode": 0,
-      "durationMs": 1122.72
+      "durationMs": 1115.1
     },
     {
       "name": "typecheck",
       "command": "npm run typecheck",
       "exitCode": 0,
-      "durationMs": 985.59
+      "durationMs": 1010.23
     },
     {
       "name": "offline-tests",
       "command": "npm test",
       "exitCode": 0,
-      "durationMs": 2690.1
+      "durationMs": 2463.14
     },
     {
       "name": "package-initial",
       "command": "node scripts/package.mjs",
       "exitCode": 0,
-      "durationMs": 329.7
+      "durationMs": 319.59
     },
     {
       "name": "source-unzip",
       "command": "unzip source.zip",
       "exitCode": 0,
-      "durationMs": 27.23
+      "durationMs": 34.66
     },
     {
       "name": "source-npm-ci",
       "command": "source: npm ci --no-audit --no-fund",
       "exitCode": 0,
-      "durationMs": 1146.6
+      "durationMs": 1134.12
     },
     {
       "name": "source-build",
       "command": "source: npm run build",
       "exitCode": 0,
-      "durationMs": 1223.33
+      "durationMs": 1256.15
     },
     {
       "name": "source-typecheck",
       "command": "source: npm run typecheck",
       "exitCode": 0,
-      "durationMs": 1160.76
+      "durationMs": 1104.03
     },
     {
       "name": "source-tests",
       "command": "source: npm test",
       "exitCode": 0,
-      "durationMs": 2566.01
+      "durationMs": 2714.3
     },
     {
       "name": "dist-unzip",
       "command": "unzip dist.zip",
       "exitCode": 0,
-      "durationMs": 23.9
+      "durationMs": 28.38
     },
     {
       "name": "dist-import",
       "command": "dist: fresh library import",
       "exitCode": 0,
-      "durationMs": 101.63
+      "durationMs": 113.37
     },
     {
       "name": "dist-cli",
       "command": "dist: node dist/cli.js check",
       "exitCode": 0,
-      "durationMs": 100.22
+      "durationMs": 120.03
     }
   ],
   "artifacts": [

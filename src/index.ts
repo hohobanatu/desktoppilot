@@ -44,3 +44,4 @@ export {
   probeNativePrerequisites,
 } from './native/isolation.js';
 export type { NativeIsolationReport, NativePrerequisites } from './native/isolation.js';
+export { InvalidTransportResponseError, observationFromUnknown, resolvedTargetFromUnknown, snapshotFromUnknown } from './native/validation.js';

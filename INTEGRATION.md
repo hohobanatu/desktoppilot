@@ -51,11 +51,11 @@ interface NativeTransport {
 
 References are opaque and bound to task, process lifetime (`instance`, not just PID), window, document, revision, and snapshot. Do not recreate a reference from a child index after a reorder. If identity is heuristic, mark it unreliable and obtain a new observation. Re-inspect immediately before dispatch; focus changes, stale references, unexpected modals, and ambiguous rematching must stop the action. There is no coordinate fallback.
 
-`ReplayPort` implements the same port for deterministic timelines. `NativeLinuxPort` implements the fresh-observation and at-most-once checks for a `NativeTransport`.
+`ReplayPort` implements the same port for deterministic timelines. Dispatch receipts intentionally contain no evidence. After a bounded wait, read `ReplayPort.effects` only from a later timeline step; pre-dispatch effects are ignored. `NativeLinuxPort` implements the fresh-observation and at-most-once checks for a `NativeTransport`, and the AT-SPI transport validates every bridge response before use.
 
 ## Evidence and approvals
 
-`SnapshotCompactor` produces bounded UTF-8 JSON full and delta snapshots. It includes opaque IDs, removals, focus, required actions, changed states, base ID, truncation, and measured byte counts. Secret node contents and labels are not serialized. A missing base returns `MISSING_BASE`; callers must perform a bounded full refresh. `BUDGET_TOO_SMALL` is an explicit result, and truncated results must be treated as incomplete observations.
+`SnapshotCompactor` produces bounded UTF-8 JSON full and delta snapshots. It includes opaque IDs, removals, focus, required actions, changed states, base ID, truncation, and measured byte counts. Secret node contents and labels are not serialized or retained in history. History is bounded to 32 states by default; pass a positive constructor bound to change it. A missing or evicted base returns `MISSING_BASE`; callers must perform a bounded full refresh. `BUDGET_TOO_SMALL` is an explicit result, and truncated results must be treated as incomplete observations.
 
 `ApprovalLedger` binds tickets to the complete request, provides at-most-once consumption, expiry, revocation, cancellation, concurrency reservations, and restart reconciliation. `withDeadline` bounds waits. A ticket is consumed before transport activation when a ledger is supplied to `NativeLinuxPort`; a lost response is never a reason to dispatch again.
 

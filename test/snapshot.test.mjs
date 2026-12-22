@@ -93,6 +93,17 @@ test('password contents are never serialized', () => {
   assert.ok(!JSON.stringify(result).includes('do-not-expose-this-password'));
 });
 
+test('snapshot history is bounded and evicted bases require a full refresh', () => {
+  const compactor = new SnapshotCompactor(2);
+  assert.equal(compactor.full(snapshot('one', [node(0)]), 100000).ok, true);
+  assert.equal(compactor.full(snapshot('two', [node(0)]), 100000).ok, true);
+  assert.equal(compactor.full(snapshot('three', [node(0)]), 100000).ok, true);
+  assert.equal(compactor.historySize, 2);
+  assert.deepEqual(compactor.delta('one', snapshot('four', [node(0)]), 100000), {
+    ok: false, error: 'MISSING_BASE', bytes: 0, budgetBytes: 100000,
+  });
+});
+
 test('truncation is bounded and reported', () => {
   const compactor = new SnapshotCompactor();
   const base = snapshot('base', Array.from({ length: 100 }, (_, index) => node(index)));

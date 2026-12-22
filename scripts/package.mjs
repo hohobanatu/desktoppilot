@@ -34,11 +34,11 @@ function zip(output, entries) {
 }
 
 const source = await files(
-  '.gitignore', 'LICENSE', 'README.md', 'INTEGRATION.md', 'THIRD_PARTY_NOTICES.md', 'package.json', 'package-lock.json', 'tsconfig.json',
-  'src/*', 'test/*', 'scripts/*', 'native/*', 'licenses/*',
+  '.gitignore', 'LICENSE', 'README.md', 'INTEGRATION.md', 'AUDIT.md', 'THIRD_PARTY_NOTICES.md', 'package.json', 'package-lock.json', 'tsconfig.json',
+  'src/*', 'test/*', 'scripts/*', 'native/*', 'licenses/*', '.github/workflows/*',
 );
 const dist = await files(
-  'package.json', 'README.md', 'INTEGRATION.md', 'THIRD_PARTY_NOTICES.md', 'LICENSE', 'dist/*', 'native/bridge/*', 'native/fixture/*', 'licenses/*',
+  'package.json', 'README.md', 'INTEGRATION.md', 'AUDIT.md', 'THIRD_PARTY_NOTICES.md', 'LICENSE', 'dist/*', 'native/bridge/*', 'native/fixture/*', 'licenses/*',
 );
 const evidence = await files('evidence/*', 'results.json', 'verification.log');
 zip('source.zip', source);

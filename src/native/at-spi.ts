@@ -6,6 +6,7 @@ import type { Observation } from '../core.js';
 import type { OpaqueReference, ResolvedTarget, Snapshot } from '../port.js';
 import type { NativeTransport } from './adapter.js';
 import { assertNativeIsolation } from './isolation.js';
+import { observationFromUnknown, resolvedTargetFromUnknown, snapshotFromUnknown } from './validation.js';
 
 interface Response {
   id: number;
@@ -40,15 +41,15 @@ export class AtSpiTransport implements NativeTransport {
   }
 
   async inspect(): Promise<Snapshot> {
-    return (await this.call('inspect', {})) as Snapshot;
+    return snapshotFromUnknown(await this.call('inspect', {}));
   }
 
   async observe(target?: string): Promise<Observation> {
-    return (await this.call('observe', { target })) as Observation;
+    return observationFromUnknown(await this.call('observe', { target }));
   }
 
   async resolve(reference: OpaqueReference): Promise<ResolvedTarget> {
-    return (await this.call('resolve', { reference })) as ResolvedTarget;
+    return resolvedTargetFromUnknown(await this.call('resolve', { reference }), reference);
   }
 
   async activate(reference: OpaqueReference): Promise<void> {
@@ -57,7 +58,7 @@ export class AtSpiTransport implements NativeTransport {
 
   async waitFor(reference: OpaqueReference, deadline: number): Promise<Observation> {
     const timeoutMs = Math.max(1, deadline - Date.now() + 1000);
-    return (await this.call('waitFor', { reference, deadline }, timeoutMs)) as Observation;
+    return observationFromUnknown(await this.call('waitFor', { reference, deadline }, timeoutMs));
   }
 
   async close(): Promise<void> {
@@ -98,6 +99,10 @@ export class AtSpiTransport implements NativeTransport {
     try {
       response = JSON.parse(line) as Response;
     } catch {
+      this.rejectAll(new Error('AT-SPI bridge protocol error'));
+      return;
+    }
+    if (response === null || typeof response !== 'object' || !Number.isSafeInteger(response.id) || response.id <= 0 || typeof response.ok !== 'boolean') {
       this.rejectAll(new Error('AT-SPI bridge protocol error'));
       return;
     }

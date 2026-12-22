@@ -173,55 +173,93 @@ function boolean(value: unknown): value is boolean {
 
 function validateRequest(value: unknown): Request {
   if (!isRecord(value) || !hasExactKeys(value, REQUEST_KEYS)) invalid();
-  if (!identifier(value.task) || !identifier(value.app) || !identifier(value.instance)) invalid();
-  if (!identifier(value.window) || !identifier(value.document) || !identifier(value.target)) invalid();
-  if (!identifier(value.operation) || !identifier(value.expected)) invalid();
-  if (!nonNegativeSafeInteger(value.revision)) invalid();
-  if (value.action !== 'save' && value.action !== 'export' && value.action !== 'edit') invalid();
-  return value as unknown as Request;
+  const task = value.task;
+  const app = value.app;
+  const instance = value.instance;
+  const window = value.window;
+  const document = value.document;
+  const revision = value.revision;
+  const target = value.target;
+  const operation = value.operation;
+  const action = value.action;
+  const expected = value.expected;
+  if (!identifier(task) || !identifier(app) || !identifier(instance)) invalid();
+  if (!identifier(window) || !identifier(document) || !identifier(target)) invalid();
+  if (!identifier(operation) || !identifier(expected)) invalid();
+  if (!nonNegativeSafeInteger(revision)) invalid();
+  if (action !== 'save' && action !== 'export' && action !== 'edit') invalid();
+  return { task, app, instance, window, document, revision, target, operation, action, expected };
 }
 
 function validateObservation(value: unknown): Observation {
   if (!isRecord(value) || !hasExactKeys(value, OBSERVED_KEYS)) invalid();
-  if (!identifier(value.app) || !identifier(value.instance)) invalid();
-  if (!identifier(value.window) || !identifier(value.document)) invalid();
-  if (!nonNegativeSafeInteger(value.revision) || !nonNegativeSafeInteger(value.matches)) invalid();
-  if (!boolean(value.focused) || !boolean(value.complete)) invalid();
-  if (!boolean(value.visible) || !boolean(value.enabled) || !boolean(value.secret)) invalid();
-  if (value.modal !== 'none' && value.modal !== 'expected' && value.modal !== 'unexpected') invalid();
-  return value as unknown as Observation;
+  const app = value.app;
+  const instance = value.instance;
+  const window = value.window;
+  const document = value.document;
+  const revision = value.revision;
+  const focused = value.focused;
+  const modal = value.modal;
+  const complete = value.complete;
+  const matches = value.matches;
+  const visible = value.visible;
+  const enabled = value.enabled;
+  const secret = value.secret;
+  if (!identifier(app) || !identifier(instance)) invalid();
+  if (!identifier(window) || !identifier(document)) invalid();
+  if (!nonNegativeSafeInteger(revision) || !nonNegativeSafeInteger(matches)) invalid();
+  if (!boolean(focused) || !boolean(complete)) invalid();
+  if (!boolean(visible) || !boolean(enabled) || !boolean(secret)) invalid();
+  if (modal !== 'none' && modal !== 'expected' && modal !== 'unexpected') invalid();
+  return { app, instance, window, document, revision, focused, modal, complete, matches, visible, enabled, secret };
 }
 
 function validateApproval(value: unknown): Approval | null {
   if (value === null) return null;
   if (!isRecord(value) || !hasExactKeys(value, APPROVAL_KEYS)) invalid();
-  const request = validateRequest(value.request);
-  if (!nonNegativeSafeInteger(value.expires) || !boolean(value.allow) || !boolean(value.spent)) invalid();
-  return { request, expires: value.expires, allow: value.allow, spent: value.spent };
+  const approvalRequest = value.request;
+  const expires = value.expires;
+  const allow = value.allow;
+  const spent = value.spent;
+  const request = validateRequest(approvalRequest);
+  if (!nonNegativeSafeInteger(expires) || !boolean(allow) || !boolean(spent)) invalid();
+  return { request, expires, allow, spent };
 }
 
 function validateEffect(value: unknown): Effect {
   if (!isRecord(value) || !hasExactKeys(value, EFFECT_KEYS)) invalid();
-  if (!identifier(value.task) || !identifier(value.operation) || !identifier(value.document)) invalid();
-  if (!identifier(value.value)) invalid();
-  if (value.source !== 'file' && value.source !== 'reopen' && value.source !== 'readback' && value.source !== 'ui') {
-    invalid();
-  }
-  if (!boolean(value.after) || !boolean(value.changed)) invalid();
-  return value as unknown as Effect;
+  const task = value.task;
+  const operation = value.operation;
+  const document = value.document;
+  const source = value.source;
+  const effectValue = value.value;
+  const after = value.after;
+  const changed = value.changed;
+  if (!identifier(task) || !identifier(operation) || !identifier(document)) invalid();
+  if (!identifier(effectValue)) invalid();
+  if (source !== 'file' && source !== 'reopen' && source !== 'readback' && source !== 'ui') invalid();
+  if (!boolean(after) || !boolean(changed)) invalid();
+  return { task, operation, document, source, value: effectValue, after, changed };
 }
 
 function validateInput(value: unknown): Input {
   try {
     if (!isRecord(value) || !hasExactKeys(value, INPUT_KEYS)) invalid();
-    if (value.schema !== DP_SCHEMA || !nonNegativeSafeInteger(value.now)) invalid();
-    const request = validateRequest(value.request);
-    const observed = validateObservation(value.observed);
-    const approval = validateApproval(value.approval);
-    if (!nonNegativeSafeInteger(value.dispatches) || !denseArray(value.effects)) invalid();
-    if (value.effects.length > 10_000) invalid();
-    const effects = value.effects.map(validateEffect);
-    return { schema: DP_SCHEMA, now: value.now, request, observed, approval, dispatches: value.dispatches, effects };
+    const schema = value.schema;
+    const now = value.now;
+    const requestValue = value.request;
+    const observedValue = value.observed;
+    const approvalValue = value.approval;
+    const dispatches = value.dispatches;
+    const effectValues = value.effects;
+    if (schema !== DP_SCHEMA || !nonNegativeSafeInteger(now)) invalid();
+    const request = validateRequest(requestValue);
+    const observed = validateObservation(observedValue);
+    const approval = validateApproval(approvalValue);
+    if (!nonNegativeSafeInteger(dispatches) || !denseArray(effectValues)) invalid();
+    if (effectValues.length > 10_000) invalid();
+    const effects = effectValues.map(validateEffect);
+    return { schema: DP_SCHEMA, now, request, observed, approval, dispatches, effects };
   } catch (error) {
     if (error instanceof InvalidInputError) throw error;
     throw new InvalidInputError();

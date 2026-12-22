@@ -44,7 +44,9 @@ function utf8Bytes(value: unknown): number {
 }
 
 function cloneNode(node: SnapshotNode): SnapshotNode {
-  return { ...node };
+  const clone = { ...node };
+  if (clone.secret) delete clone.label;
+  return clone;
 }
 
 function sameNode(left: SnapshotNode | undefined, right: SnapshotNode): boolean {
@@ -95,11 +97,21 @@ function failure(error: CompactFailure['error'], budgetBytes: number, requiredBy
 export class SnapshotCompactor {
   private readonly states = new Map<string, SnapshotNode[]>();
 
+  constructor(private readonly maxStates = 32) {
+    if (!Number.isSafeInteger(maxStates) || maxStates < 1) {
+      throw new TypeError('Snapshot history must contain at least one state');
+    }
+  }
+
+  get historySize(): number {
+    return this.states.size;
+  }
+
   full(snapshot: Snapshot, budgetBytes: number): CompactResult {
     this.assertBudget(budgetBytes);
-    this.states.set(snapshot.id, snapshot.nodes.map(cloneNode));
-    const visible = snapshot.nodes.filter((node) => !node.removed);
-    const removals = snapshot.nodes.filter((node) => node.removed).map((node) => node.id);
+    const nodes = this.remember(snapshot);
+    const visible = nodes.filter((node) => !node.removed);
+    const removals = nodes.filter((node) => node.removed).map((node) => node.id);
     const fields: CompactFields = {
       ok: true,
       format: 'dp-snapshot@1',
@@ -122,14 +134,14 @@ export class SnapshotCompactor {
     this.assertBudget(budgetBytes);
     const base = this.states.get(baseId);
     if (base === undefined) return failure('MISSING_BASE', budgetBytes);
-    this.states.set(snapshot.id, snapshot.nodes.map(cloneNode));
+    const nodes = this.remember(snapshot);
 
     const baseById = new Map(base.map((node) => [node.id, node]));
-    const nextIds = new Set(snapshot.nodes.map((node) => node.id));
+    const nextIds = new Set(nodes.map((node) => node.id));
     const removals = base.filter((node) => !nextIds.has(node.id)).map((node) => node.id);
     const changed: SnapshotNode[] = [];
     const visible: SnapshotNode[] = [];
-    for (const node of snapshot.nodes) {
+    for (const node of nodes) {
       if (node.removed) {
         if (!removals.includes(node.id)) removals.push(node.id);
         continue;
@@ -155,6 +167,18 @@ export class SnapshotCompactor {
       budgetBytes,
     };
     return this.fit(fields, changed.length + removals.length);
+  }
+
+  private remember(snapshot: Snapshot): SnapshotNode[] {
+    const nodes = snapshot.nodes.map(cloneNode);
+    this.states.delete(snapshot.id);
+    this.states.set(snapshot.id, nodes);
+    while (this.states.size > this.maxStates) {
+      const oldest = this.states.keys().next().value as string | undefined;
+      if (oldest === undefined) break;
+      this.states.delete(oldest);
+    }
+    return nodes;
   }
 
   private fit(fields: CompactFields, originalCount: number): CompactResult {

@@ -40,6 +40,7 @@ export class ReplayPort implements DesktopPort {
   private readonly steps: ReplayStep[];
   private currentIndex = 0;
   private dispatched = false;
+  private dispatchIndex = -1;
   private actions = 0;
   private closed = false;
 
@@ -53,6 +54,12 @@ export class ReplayPort implements DesktopPort {
 
   get actionCount(): number {
     return this.actions;
+  }
+
+  get effects(): Effect[] {
+    return this.dispatchIndex >= 0 && this.currentIndex > this.dispatchIndex
+      ? this.currentStep.effects ?? []
+      : [];
   }
 
   get currentStep(): ReplayStep {
@@ -102,6 +109,7 @@ export class ReplayPort implements DesktopPort {
     if (this.dispatched) throw new Error('Replay dispatch is at-most-once');
     if (this.currentStep.dispatchError === true) throw new Error('Replay dispatch failed');
     this.dispatched = true;
+    this.dispatchIndex = this.currentIndex;
     this.actions += 1;
     return {
       task: preparation.request.task,
@@ -109,7 +117,7 @@ export class ReplayPort implements DesktopPort {
       document: preparation.request.document,
       instance: preparation.request.instance,
       reference: preparation.reference,
-      effects: this.currentStep.effects ?? [],
+      effects: [],
     };
   }
 

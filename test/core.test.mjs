@@ -256,6 +256,21 @@ test('approval request key order is irrelevant', () => {
   assert.deepEqual(evaluate(input), output('verified', 'confirmed'));
 });
 
+test('validation reads stateful input fields only once', () => {
+  const input = approved({ dispatches: 1, effects: [effect()] });
+  let revisionReads = 0;
+  Object.defineProperty(input.request, 'revision', {
+    enumerable: true,
+    configurable: true,
+    get() {
+      revisionReads += 1;
+      return revisionReads === 1 ? 4 : 999;
+    },
+  });
+  assert.deepEqual(evaluate(input), output('verified', 'confirmed'));
+  assert.equal(revisionReads, 1);
+});
+
 test('evaluation is deterministic across reruns', () => {
   const input = approved({ dispatches: 1, effects: [effect()] });
   const expected = evaluate(input);
