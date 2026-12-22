@@ -10,6 +10,11 @@ export interface OpaqueReference {
   revision: number;
   snapshot: string;
   secret: boolean;
+  pid?: number;
+  processStartedAt?: number;
+  windowId?: string;
+  documentId?: string;
+  stable?: boolean;
 }
 
 export interface SnapshotNode {
@@ -23,6 +28,16 @@ export interface SnapshotNode {
   required: boolean;
   changed: boolean;
   removed: boolean;
+  states?: string[];
+  visible?: boolean | null;
+  enabled?: boolean | null;
+  sensitive?: boolean | null;
+  showing?: boolean | null;
+  stable?: boolean;
+  windowId?: string;
+  documentId?: string;
+  processId?: number;
+  processStartedAt?: number;
 }
 
 export interface Snapshot {

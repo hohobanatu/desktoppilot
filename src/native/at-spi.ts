@@ -2,12 +2,12 @@ import { spawn } from 'node:child_process';
 import type { ChildProcessWithoutNullStreams } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
-import type { Observation } from '../core.js';
 import { normalizeTimeout } from '../approval.js';
 import type { OpaqueReference, ResolvedTarget, Snapshot } from '../port.js';
 import type { NativeTransport } from './adapter.js';
 import { assertNativeIsolation } from './isolation.js';
-import { observationFromUnknown, resolvedTargetFromUnknown, snapshotFromUnknown } from './validation.js';
+import { nativeObservationFromUnknown, resolvedTargetFromUnknown, snapshotFromUnknown } from './validation.js';
+import type { NativeObservation } from './types.js';
 
 interface Response {
   id: number;
@@ -17,6 +17,14 @@ interface Response {
 }
 
 const DEFAULT_BRIDGE = fileURLToPath(new URL('../../native/bridge/at_spi_bridge.py', import.meta.url));
+const ERROR_CODE = /^[A-Z][A-Z0-9_]{0,63}$/;
+
+export class NativeBridgeError extends Error {
+  constructor(readonly code: string) {
+    super(`Native bridge error: ${code}`);
+    this.name = 'NativeBridgeError';
+  }
+}
 
 export class AtSpiTransport implements NativeTransport {
   private readonly process: ChildProcessWithoutNullStreams;
@@ -45,8 +53,8 @@ export class AtSpiTransport implements NativeTransport {
     return snapshotFromUnknown(await this.call('inspect', {}));
   }
 
-  async observe(target?: string): Promise<Observation> {
-    return observationFromUnknown(await this.call('observe', { target }));
+  async observe(target?: string, document?: string): Promise<NativeObservation> {
+    return nativeObservationFromUnknown(await this.call('observe', { target, document }));
   }
 
   async resolve(reference: OpaqueReference): Promise<ResolvedTarget> {
@@ -57,10 +65,18 @@ export class AtSpiTransport implements NativeTransport {
     await this.call('activate', { reference });
   }
 
-  async waitFor(reference: OpaqueReference, deadline: number): Promise<Observation> {
+  async waitFor(reference: OpaqueReference, deadline: number): Promise<NativeObservation> {
     const remaining = deadline - Date.now() + 1000;
     const timeoutMs = Number.isFinite(remaining) ? Math.max(1, remaining) : remaining;
-    return observationFromUnknown(await this.call('waitFor', { reference, deadline }, timeoutMs));
+    return nativeObservationFromUnknown(await this.call('waitFor', { reference, deadline }, timeoutMs));
+  }
+
+  async focusWindow(windowId: string): Promise<void> {
+    await this.call('focusWindow', { windowId });
+  }
+
+  async activateDialog(document: string, action: 'yes' | 'no'): Promise<void> {
+    await this.call('activateDialog', { document, action });
   }
 
   async close(): Promise<void> {
@@ -113,8 +129,15 @@ export class AtSpiTransport implements NativeTransport {
     if (pending === undefined) return;
     this.pending.delete(response.id);
     clearTimeout(pending.timer);
-    if (response.ok) pending.resolve(response.value);
-    else pending.reject(new Error('AT-SPI bridge request failed'));
+    if (response.ok) {
+      pending.resolve(response.value);
+      return;
+    }
+    if (typeof response.error === 'string' && ERROR_CODE.test(response.error)) {
+      pending.reject(new NativeBridgeError(response.error));
+    } else {
+      pending.reject(new Error('AT-SPI bridge request failed'));
+    }
   }
 
   private rejectAll(error: Error): void {

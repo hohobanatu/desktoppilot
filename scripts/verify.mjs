@@ -4,10 +4,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
+import { validateNativeReport } from '../native/matrix.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
+const packageManifest = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
+const version = packageManifest.version;
 const checks = [];
-const logLines = ['DesktopPilot 1.0 verification'];
+const logLines = [`DesktopPilot ${version} verification`];
 const failures = [];
 
 function clean(text) {
@@ -166,7 +169,7 @@ const snapshotMeasurements = [0, 1, 10, 80].map((percentage) => {
 await mkdir(join(root, 'evidence'), { recursive: true });
 await writeJson(join(root, 'evidence', 'snapshots.json'), { suite: 'snapshots', measurements: snapshotMeasurements });
 
-const nativeRun = run('native-strict', 'npm', ['run', 'test:native']);
+const nativeRun = run('native-strict', 'node', ['native/run_isolated.mjs']);
 let nativeReport = null;
 try {
   const lines = nativeRun.output.trim().split('\n');
@@ -174,28 +177,29 @@ try {
 } catch {
   nativeReport = { status: 'FAILED', reason: 'NATIVE_REPORT_INVALID', scenarios: [] };
 }
-const nativeBlocked = nativeRun.status !== 0 && ['NATIVE_PREREQUISITES_MISSING', 'ISOLATION_NOT_ESTABLISHED'].includes(nativeReport.reason);
+const nativeShape = validateNativeReport(nativeReport, { strict: false });
+if (!nativeShape.ok) {
+  failures.push('native-report-invalid');
+  nativeReport = { schema: 'desktoppilot-native@1', status: 'FAILED', reason: 'NATIVE_REPORT_INVALID', scenarios: [] };
+}
+const nativeBlockedReasons = ['NATIVE_PREREQUISITES_MISSING', 'ISOLATION_NOT_ESTABLISHED', 'PRIVATE_WM_UNAVAILABLE', 'NATIVE_LAUNCHER_FAILED'];
+const nativeBlocked = nativeRun.status !== 0 && nativeBlockedReasons.includes(nativeReport.reason) && nativeShape.ok;
 if (nativeRun.status !== 0 && !nativeBlocked) failures.push('native-strict-unexpected-failure');
-const nativeReason = nativeBlocked ? nativeReport.reason : nativeReport.reason ?? null;
-const nativeScenarios = nativeBlocked
-  ? scenarioDefinitions.map((definition) => ({
-      name: definition.name,
-      expected: definition.expected,
-      observed: { status: 'BLOCKED', reason: nativeReason },
-      actionCount: 0,
-      diskDelta: false,
-      elapsedMs: 0,
-      evidenceType: 'native-not-run',
-    }))
-  : nativeReport.scenarios ?? [];
+if (nativeRun.status === 0 && (nativeReport.status !== 'PASS' || !validateNativeReport(nativeReport, { strict: true }).ok)) {
+  failures.push('native-strict-report-not-passing');
+}
+const nativeReason = nativeReport.reason ?? null;
+const nativeScenarios = nativeReport.scenarios ?? [];
+const nativeExecutedScenarios = nativeScenarios.filter((scenario) => scenario.status !== 'BLOCKED' && scenario.status !== 'SKIPPED' && scenario.observed?.status !== 'BLOCKED' && scenario.observed?.status !== 'SKIPPED').length;
 
 await mkdir(join(root, 'evidence'), { recursive: true });
-await writeJson(join(root, 'evidence', 'replay.json'), { suite: 'replay', scenarios: replayScenarios });
+await writeJson(join(root, 'evidence', 'replay.json'), { suite: 'replay', version, scenarios: replayScenarios });
 await writeJson(join(root, 'evidence', 'native.json'), {
   suite: 'native',
+  version,
   status: nativeReport.status,
   reason: nativeReason,
-  executedScenarios: nativeReport.scenarios?.length ?? 0,
+  executedScenarios: nativeExecutedScenarios,
   scenarios: nativeScenarios,
 });
 
@@ -214,6 +218,10 @@ const offline = run('offline-tests', 'npm', ['test']);
 requireResult(offline, 'offline-tests');
 const atomicWrite = run('atomic-write-tests', 'python3', ['-B', 'native/fixture/test_atomic_write.py']);
 requireResult(atomicWrite, 'atomic-write-tests');
+const bridgeTests = run('bridge-tests', 'python3', ['-B', 'native/bridge/test_bridge.py']);
+requireResult(bridgeTests, 'bridge-tests');
+const capabilityTests = run('capability-tests', 'python3', ['-B', 'native/bridge/test_capabilities.py']);
+requireResult(capabilityTests, 'capability-tests');
 
 const metricInput = scenarioInput({ approval: true });
 const metricStarted = performance.now();
@@ -226,13 +234,14 @@ const metrics = {
   falsePositives: offline.status === 0 ? 0 : null,
   falseNegatives: offline.status === 0 ? 0 : null,
   replayDuplicateWrites: replayScenarios.reduce((total, scenario) => total + Math.max(0, scenario.actionCount - 1), 0),
-  nativeDuplicateWrites: nativeBlocked ? null : 0,
+  nativeDuplicateWrites: nativeBlocked ? null : nativeScenarios.reduce((total, scenario) => total + Math.max(0, (scenario.actionCount ?? 0) - 1), 0),
   measurementNote: 'False positive and negative counts are from the independent generated-case classifier; native duplicate writes are not measured when native is blocked.',
 };
 await writeJson(join(root, 'evidence', 'metrics.json'), metrics);
 
 const results = {
   schema: 'desktoppilot-results@1',
+  version,
   status: 'RUNNING',
   core: {
     handCases: 68,
@@ -251,8 +260,8 @@ const results = {
   native: {
     status: nativeReport.status,
     reason: nativeReason,
-    executedScenarios: nativeReport.scenarios?.length ?? 0,
-    blockedScenarios: nativeBlocked ? nativeScenarios.length : 0,
+    executedScenarios: nativeExecutedScenarios,
+    blockedScenarios: nativeReport.status === 'BLOCKED' ? nativeScenarios.length : nativeScenarios.filter((scenario) => scenario.status === 'BLOCKED' || scenario.observed?.status === 'BLOCKED').length,
   },
   mutation: { detected: mutationReport.detected, total: mutationReport.total },
   snapshots: snapshotMeasurements,
@@ -260,7 +269,7 @@ const results = {
   checks,
   artifacts: ['source.zip', 'dist.zip', 'evidence.zip', 'results.json', 'verification.log', 'SHA256SUMS'],
   limits: [
-    'Native live scenarios are blocked when GTK, AT-SPI, Xvfb, D-Bus, or isolation is unavailable.',
+    'Native live scenarios are blocked when GTK, AT-SPI, Xvfb, D-Bus, a private window manager, or isolation is unavailable.',
     'Replay evidence does not prove native race prevention.',
     'Windows UI Automation and other platforms are not implemented or tested.',
   ],

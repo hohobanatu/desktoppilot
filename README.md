@@ -1,6 +1,6 @@
 # DesktopPilot
 
-DesktopPilot 1.0 is an independent deterministic decision and evidence library for desktop actions. It is designed so an uncertain observation causes a fresh observation or a new approval, not a blind click or an automatic retry.
+DesktopPilot 1.0.1 is an independent deterministic decision and evidence library for desktop actions. It is designed so an uncertain observation causes a fresh observation or a new approval, not a blind click or an automatic retry.
 
 ## Profiles
 
@@ -19,6 +19,7 @@ npm ci
 npm run build
 npm run typecheck
 npm test
+npm run test:python
 ```
 
 The build creates `dist/index.js`, `dist/index.d.ts`, and `dist/cli.js`. The regular test command is offline. It includes explicit black-box cases, 300 seeded generated cases, malformed inputs, CLI and library consumers, replay, snapshots, approvals, and fake-transport adapter checks.
@@ -62,16 +63,20 @@ npm run build
 npm run test:native
 ```
 
-`npm run test:native` deliberately exits nonzero when prerequisites or isolation are missing. To launch the fixed fixture in a private environment when `xvfb-run` and `dbus-run-session` are available:
+`npm run test:native` deliberately exits nonzero when prerequisites, isolation, or a private window manager are missing. To launch the fixed fixture in a private environment when `xvfb-run` and `dbus-run-session` are available:
 
 ```sh
-node native/run_isolated.mjs
+npm run test:native:isolated
 ```
 
-The launcher uses a temporary private HOME and scratch directory, a private Xvfb display, and a private D-Bus session. It does not install packages, use sudo, access the real desktop, or accept arbitrary commands. No native result is claimed when these prerequisites are unavailable; see `results.json` and `evidence/native.json` for the actual status.
+The launcher uses a temporary private HOME and scratch directory, a private Xvfb display, a private D-Bus session, and a private window manager when one is already installed. It does not install packages, use sudo, access the real desktop, or accept arbitrary commands. Bare Xvfb without a window manager is reported as `PRIVATE_WM_UNAVAILABLE`, not treated as a passing focus test.
+
+The bridge detects AT-SPI capabilities instead of assuming `getFocusedObject`. It traverses only the authorized fixture process tree and reports focus as `safe`, `no_focus`, `unknown`, or `unsupported`; target visibility, enabled, sensitive, and showing states remain nullable when unknown. The strict matrix contains 29 uniquely named replay/native controls, including real AT-SPI confirmation Yes/No actions and a separate dialog-cancellation case. Empty, duplicate, blocked, skipped, or failed native reports fail strict validation. Replay and native counts remain separate.
+
+The independent observer records SHA-256, byte size, mtime, and filesystem write transitions. `writeCount` is explicitly an observed-transition count, not a claimed syscall count. Fixture status text and successful accessibility actions are never disk proof. No native result is claimed when prerequisites are unavailable; see `results.json` and `evidence/native.json` for the actual status.
 
 ## Deliverables
 
-The repository includes `source.zip`, `dist.zip`, `evidence.zip`, `results.json`, `verification.log`, and `SHA256SUMS`. The source archive supports a clean install/build from its extraction root. The dist archive supports fresh import and CLI use without rebuilding. Archives exclude `node_modules`, profiles, credentials, and local user paths.
+The repository includes the six DesktopPilot 1.0.1 artifacts `source.zip`, `dist.zip`, `evidence.zip`, `results.json`, `verification.log`, and `SHA256SUMS`; the established filenames are retained for compatibility and the version is embedded in their contents. The source archive supports a clean install/build from its extraction root. The dist archive supports fresh import and CLI use without rebuilding. Archives exclude `node_modules`, profiles, credentials, and local user paths.
 
 Original work is MIT licensed. Dependencies are development-only; their notices and license texts are included in `THIRD_PARTY_NOTICES.md` and `licenses/`.

@@ -1,6 +1,6 @@
 {
   "name": "desktoppilot",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Deterministic desktop action decisions, evidence handling, replay, and an isolated native laboratory.",
   "type": "module",
   "main": "./dist/index.js",
@@ -29,7 +29,9 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "npm run build && node --test test/*.test.mjs",
     "test:native": "npm run build && node native/check.mjs",
+    "test:native:isolated": "npm run build && node native/run_isolated.mjs",
     "test:mutation": "node scripts/mutation.mjs",
+    "test:python": "python3 -B native/bridge/test_capabilities.py && python3 -B native/bridge/test_bridge.py && python3 -B native/fixture/test_atomic_write.py",
     "package": "node scripts/package.mjs",
     "verify": "node scripts/verify.mjs"
   },

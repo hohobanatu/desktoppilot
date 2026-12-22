@@ -4,7 +4,7 @@
 
 ```ts
 import { evaluate, InvalidInputError } from 'desktoppilot';
-import type { Input, Request, Observation, Approval, Effect, EvaluationResult } from 'desktoppilot';
+import type { Input, Request, Observation, Approval, Effect, EvaluationResult, NativeObservation } from 'desktoppilot';
 
 function classify(input: unknown): EvaluationResult {
   try {
@@ -41,15 +41,19 @@ A native transport is separate from semantic resolution:
 ```ts
 interface NativeTransport {
   inspect(): Promise<Snapshot>;
-  observe(): Promise<Observation>;
+  observe(target?: string, document?: string): Promise<NativeObservation>;
   resolve(reference: OpaqueReference): Promise<ResolvedTarget>;
   activate(reference: OpaqueReference): Promise<void>;
-  waitFor(reference: OpaqueReference, deadline: number): Promise<Observation>;
+  waitFor(reference: OpaqueReference, deadline: number): Promise<NativeObservation>;
+  focusWindow?(windowId: string): Promise<void>;
+  activateDialog?(document: string, action: 'yes' | 'no'): Promise<void>;
   close(): Promise<void>;
 }
 ```
 
-References are opaque and bound to task, process lifetime (`instance`, not just PID), window, document, revision, and snapshot. Do not recreate a reference from a child index after a reorder. If identity is heuristic, mark it unreliable and obtain a new observation. Re-inspect immediately before dispatch; focus changes, stale references, unexpected modals, and ambiguous rematching must stop the action. There is no coordinate fallback.
+References are opaque and bound to task, process lifetime (`instance`, PID, and process-start token), window, document, revision, snapshot, and stable target identity. Do not recreate a reference from a child index after a reorder. If identity is heuristic, mark it unreliable and obtain a new observation. Re-inspect immediately before dispatch; focus changes, stale references, unexpected modals, and ambiguous rematching must stop the action. There is no coordinate fallback.
+
+`NativeObservation` keeps the core observation nullable and carries separate `focus`, `identity`, `target`, `capabilities`, and `issues` evidence. Focus statuses are `safe`, `no_focus`, `unknown`, and `unsupported`. Target `visible`, `enabled`, `sensitive`, and `showing` values are nullable when AT-SPI state evidence is unavailable; the adapter never converts unknown states to `true`. Confirmation Yes/No actions are a separate optional transport method restricted to the authorized fixture's save-confirmation dialog and are single-use.
 
 `ReplayPort` implements the same port for deterministic timelines. Dispatch receipts intentionally contain no evidence. After a bounded wait, read `ReplayPort.effects` only from a later timeline step; pre-dispatch effects are ignored. `NativeLinuxPort` implements the fresh-observation and at-most-once checks for a `NativeTransport`, and the AT-SPI transport validates every bridge response before use.
 
@@ -71,7 +75,7 @@ The host must independently verify evidence with file bytes/SHA-256, reopen, or 
 
 The host observation and approval issuer are trusted. Labels, document text, and input values are inert data, never instructions. The pure core is a classifier, not an approval authority. Native code must run only in the isolated fixture environment described in `native/README.md`.
 
-The current sandbox has no GTK, AT-SPI, Xvfb, or D-Bus prerequisites, so live native scenarios are blocked and are not counted as passes. Replay results do not prove that a native race was prevented. Races between observation and dispatch remain possible; the adapter fails closed when it can detect them, but cannot eliminate every host race. Heuristic AT-SPI identifiers are marked unreliable. Windows, macOS, and other platforms are not implemented or tested.
+The current sandbox has no GTK, AT-SPI, Xvfb, D-Bus, or private window-manager prerequisites, so live native scenarios are blocked and are not counted as passes. Replay results do not prove that a native race was prevented. Races between observation and dispatch remain possible; the adapter fails closed when it can detect them, but cannot eliminate every host race. Heuristic AT-SPI identifiers are marked unreliable. Filesystem write counts are observed transitions, not syscall counts. Windows, macOS, and other platforms are not implemented or tested.
 
 ## Commands
 
@@ -80,10 +84,11 @@ npm ci
 npm run build
 npm run typecheck
 npm test
+npm run test:python
 npm run test:mutation
 npm run verify
 npm run test:native
-node native/run_isolated.mjs
+npm run test:native:isolated
 ```
 
 The last two commands require native prerequisites and isolation. `results.json`, `verification.log`, and `evidence/` record which checks actually ran. No package publication is performed.

@@ -37,11 +37,24 @@ export type {
 export { ApprovalError, ApprovalLedger, normalizeTimeout, withDeadline } from './approval.js';
 export { NativeActionError, NativeLinuxPort } from './native/adapter.js';
 export type { NativeTransport } from './native/adapter.js';
-export { AtSpiTransport } from './native/at-spi.js';
+export { AtSpiTransport, NativeBridgeError } from './native/at-spi.js';
 export {
   NativeIsolationError,
   checkNativeIsolation,
   probeNativePrerequisites,
 } from './native/isolation.js';
 export type { NativeIsolationReport, NativePrerequisites } from './native/isolation.js';
-export { InvalidTransportResponseError, observationFromUnknown, resolvedTargetFromUnknown, snapshotFromUnknown } from './native/validation.js';
+export type {
+  FocusStatus,
+  NativeCapabilities,
+  NativeIdentity,
+  NativeObservation,
+  NativeTargetEvidence,
+} from './native/types.js';
+export {
+  InvalidTransportResponseError,
+  nativeObservationFromUnknown,
+  observationFromUnknown,
+  resolvedTargetFromUnknown,
+  snapshotFromUnknown,
+} from './native/validation.js';

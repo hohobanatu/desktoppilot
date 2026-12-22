@@ -1,5 +1,6 @@
 {
   "suite": "replay",
+  "version": "1.0.1",
   "scenarios": [
     {
       "name": "save and independent reopen",
@@ -11,7 +12,7 @@
       "actionCount": 1,
       "requestedDispatches": 1,
       "diskDelta": false,
-      "elapsedMs": 0.466,
+      "elapsedMs": 0.533,
       "evidenceType": "replay",
       "passed": true,
       "timeline": [
@@ -35,7 +36,7 @@
       "actionCount": 0,
       "requestedDispatches": 0,
       "diskDelta": false,
-      "elapsedMs": 0.044,
+      "elapsedMs": 0.098,
       "evidenceType": "replay",
       "passed": true,
       "timeline": [
@@ -59,7 +60,7 @@
       "actionCount": 0,
       "requestedDispatches": 0,
       "diskDelta": false,
-      "elapsedMs": 0.03,
+      "elapsedMs": 0.033,
       "evidenceType": "replay",
       "passed": true,
       "timeline": [
@@ -83,7 +84,7 @@
       "actionCount": 0,
       "requestedDispatches": 0,
       "diskDelta": false,
-      "elapsedMs": 0.03,
+      "elapsedMs": 0.021,
       "evidenceType": "replay",
       "passed": true,
       "timeline": [
@@ -107,7 +108,7 @@
       "actionCount": 0,
       "requestedDispatches": 0,
       "diskDelta": false,
-      "elapsedMs": 0.052,
+      "elapsedMs": 0.055,
       "evidenceType": "replay",
       "passed": true,
       "timeline": [
@@ -131,7 +132,7 @@
       "actionCount": 0,
       "requestedDispatches": 0,
       "diskDelta": false,
-      "elapsedMs": 0.028,
+      "elapsedMs": 0.029,
       "evidenceType": "replay",
       "passed": true,
       "timeline": [
@@ -155,7 +156,7 @@
       "actionCount": 0,
       "requestedDispatches": 0,
       "diskDelta": false,
-      "elapsedMs": 0.024,
+      "elapsedMs": 0.017,
       "evidenceType": "replay",
       "passed": true,
       "timeline": [
@@ -203,7 +204,7 @@
       "actionCount": 1,
       "requestedDispatches": 1,
       "diskDelta": false,
-      "elapsedMs": 0.049,
+      "elapsedMs": 0.051,
       "evidenceType": "replay",
       "passed": true,
       "timeline": [
@@ -227,7 +228,7 @@
       "actionCount": 1,
       "requestedDispatches": 1,
       "diskDelta": false,
-      "elapsedMs": 0.06,
+      "elapsedMs": 0.059,
       "evidenceType": "replay",
       "passed": true,
       "timeline": [
@@ -251,7 +252,7 @@
       "actionCount": 0,
       "requestedDispatches": 0,
       "diskDelta": false,
-      "elapsedMs": 0.02,
+      "elapsedMs": 0.017,
       "evidenceType": "replay",
       "passed": true,
       "timeline": [
@@ -275,7 +276,7 @@
       "actionCount": 1,
       "requestedDispatches": 2,
       "diskDelta": false,
-      "elapsedMs": 0.018,
+      "elapsedMs": 0.053,
       "evidenceType": "replay",
       "passed": true,
       "timeline": [
@@ -323,7 +324,7 @@
       "actionCount": 1,
       "requestedDispatches": 1,
       "diskDelta": false,
-      "elapsedMs": 0.019,
+      "elapsedMs": 0.017,
       "evidenceType": "replay",
       "passed": true,
       "timeline": [
@@ -347,7 +348,7 @@
       "actionCount": 1,
       "requestedDispatches": 1,
       "diskDelta": false,
-      "elapsedMs": 0.015,
+      "elapsedMs": 0.012,
       "evidenceType": "replay",
       "passed": true,
       "timeline": [
@@ -371,7 +372,7 @@
       "actionCount": 1,
       "requestedDispatches": 1,
       "diskDelta": false,
-      "elapsedMs": 0.015,
+      "elapsedMs": 0.013,
       "evidenceType": "replay",
       "passed": true,
       "timeline": [
@@ -395,7 +396,7 @@
       "actionCount": 1,
       "requestedDispatches": 1,
       "diskDelta": false,
-      "elapsedMs": 0.043,
+      "elapsedMs": 0.048,
       "evidenceType": "replay",
       "passed": true,
       "timeline": [

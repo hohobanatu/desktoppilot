@@ -29,23 +29,80 @@ const env = {
   DESKTOP_PILOT_SCRATCH_DIR: '/tmp/desktoppilot-private-home/scratch',
   DESKTOP_PILOT_ISOLATED: '1',
   DESKTOP_PILOT_NO_REAL_DESKTOP: '1',
+  DESKTOP_PILOT_FIXTURE_INSTANCE: 'p1',
+  DESKTOP_PILOT_FIXTURE_PID: '123',
+  DESKTOP_PILOT_FIXTURE_STARTED_AT: '456',
 };
+const capabilities = {
+  desktop: true,
+  focusedObjectApi: false,
+  processIdApi: true,
+  stateSets: true,
+  stateConstants: true,
+  eventListeners: false,
+};
+
+function nativeObservation(overrides = {}) {
+  const observed = { ...observation, ...overrides };
+  return {
+    observation: observed,
+    focus: {
+      status: observed.focused ? 'safe' : 'no_focus',
+      detail: observed.focused ? 'STATE_FOCUS_CONFIRMED' : 'NO_FOCUSED_STATE',
+      windowId: observed.window,
+    },
+    identity: {
+      app: observed.app,
+      instance: observed.instance,
+      pid: 123,
+      processStartedAt: 456,
+      window: observed.window,
+      windowId: observed.window,
+      document: observed.document,
+      documentId: observed.document,
+      revision: observed.revision,
+    },
+    target: {
+      id: 'save',
+      visible: observed.visible,
+      enabled: observed.enabled,
+      sensitive: true,
+      showing: true,
+      secret: observed.secret,
+      matches: observed.matches,
+    },
+    capabilities,
+    issues: [],
+  };
+}
+
+function node(overrides = {}) {
+  return {
+    id: 'save', parent: 'window:w', role: 'button', target: 'save', secret: false,
+    focused: true, required: true, changed: false, removed: false, stable: true,
+    windowId: 'w', documentId: 'doc', processId: 123, processStartedAt: 456,
+    visible: true, enabled: true, sensitive: true, showing: true,
+    states: ['STATE_FOCUSED', 'STATE_ENABLED', 'STATE_SENSITIVE', 'STATE_SHOWING'],
+    ...overrides,
+  };
+}
 
 function transport(overrides = {}) {
   const snapshot = {
     id: 'snapshot-1',
     focused: 'save',
     complete: true,
-    nodes: [{ id: 'save', parent: null, role: 'button', secret: false, focused: true, required: true, changed: false, removed: false }],
+    nodes: [node()],
   };
   return {
     actions: 0,
     closed: false,
-    async inspect() { return snapshot; },
-    async observe() { return { ...observation, ...overrides.observation }; },
+    snapshot,
+    async inspect() { return this.snapshot; },
+    async observe() { return nativeObservation(overrides.observation); },
     async resolve(reference) { return { reference, reliable: true, matches: 1 }; },
     async activate() { this.actions += 1; },
-    async waitFor() { return { ...observation }; },
+    async waitFor() { return nativeObservation(); },
     async close() { this.closed = true; },
     ...overrides.transport,
   };
@@ -84,10 +141,7 @@ test('native adapter selects the requested target among required actions', async
     transport: {
       inspect: async () => ({
         id: 'snapshot-1', focused: 'save', complete: true,
-        nodes: [
-          { id: 'save', parent: null, role: 'button', target: 'save', secret: false, focused: true, required: true, changed: false, removed: false },
-          { id: 'export', parent: null, role: 'button', target: 'export', secret: false, focused: false, required: true, changed: false, removed: false },
-        ],
+        nodes: [node(), node({ id: 'export', target: 'export', focused: false })],
       }),
     },
   });
@@ -107,8 +161,39 @@ test('native adapter refuses a stale snapshot reference', async () => {
   const backend = transport();
   const port = new NativeLinuxPort(backend, env, () => 100);
   const preparation = await port.prepare(request, observation, ticket());
-  backend.inspect = async () => ({ id: 'snapshot-2', nodes: [], focused: null, complete: true });
+  backend.inspect = async () => ({ ...backend.snapshot, id: 'snapshot-2' });
   await assert.rejects(port.dispatch(preparation), (error) => error instanceof NativeActionError && error.reason === 'stale');
+  assert.equal(backend.actions, 0);
+});
+
+test('native adapter distinguishes unknown and unsupported focus', async () => {
+  for (const [status, reason, issue] of [['unknown', 'focus_unknown', 'STATE_VALUES_UNKNOWN'], ['unsupported', 'focus_unsupported', 'STATE_APIS_UNSUPPORTED']]) {
+    const backend = transport({
+      transport: {
+        observe: async () => ({ ...nativeObservation(), observation: null, focus: { status, detail: issue }, issues: [issue] }),
+      },
+    });
+    const port = new NativeLinuxPort(backend, env, () => 100);
+    await assert.rejects(port.prepare(request, observation, ticket()), (error) => error instanceof NativeActionError && error.reason === reason);
+    assert.equal(backend.actions, 0);
+  }
+});
+
+test('native adapter requires fixture process identity', async () => {
+  const backend = transport();
+  const port = new NativeLinuxPort(backend, { ...env, DESKTOP_PILOT_FIXTURE_PID: '999' }, () => 100);
+  await assert.rejects(port.prepare(request, observation, ticket()), (error) => error instanceof NativeActionError && error.reason === 'fixture_identity');
+  assert.equal(backend.actions, 0);
+});
+
+test('native adapter reports a rebound snapshot node as stale', async () => {
+  const backend = transport();
+  backend.inspect = async () => ({
+    ...backend.snapshot,
+    nodes: [node({ processId: 999 })],
+  });
+  const port = new NativeLinuxPort(backend, env, () => 100);
+  await assert.rejects(port.prepare(request, observation, ticket()), (error) => error instanceof NativeActionError && error.reason === 'stale');
   assert.equal(backend.actions, 0);
 });
 

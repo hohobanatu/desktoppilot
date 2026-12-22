@@ -1,5 +1,6 @@
 {
   "suite": "native",
+  "version": "1.0.1",
   "status": "BLOCKED",
   "reason": "NATIVE_PREREQUISITES_MISSING",
   "executedScenarios": 0,
@@ -7,11 +8,13 @@
     {
       "name": "save and independent reopen",
       "expected": "verified/confirmed",
+      "status": "BLOCKED",
       "observed": {
         "status": "BLOCKED",
         "reason": "NATIVE_PREREQUISITES_MISSING"
       },
       "actionCount": 0,
+      "writeCount": 0,
       "diskDelta": false,
       "elapsedMs": 0,
       "evidenceType": "native-not-run"
@@ -19,11 +22,13 @@
     {
       "name": "focus moved",
       "expected": "blocked/focus",
+      "status": "BLOCKED",
       "observed": {
         "status": "BLOCKED",
         "reason": "NATIVE_PREREQUISITES_MISSING"
       },
       "actionCount": 0,
+      "writeCount": 0,
       "diskDelta": false,
       "elapsedMs": 0,
       "evidenceType": "native-not-run"
@@ -31,23 +36,27 @@
     {
       "name": "identical labels",
       "expected": "blocked/ambiguous",
+      "status": "BLOCKED",
       "observed": {
         "status": "BLOCKED",
         "reason": "NATIVE_PREREQUISITES_MISSING"
       },
       "actionCount": 0,
+      "writeCount": 0,
       "diskDelta": false,
       "elapsedMs": 0,
       "evidenceType": "native-not-run"
     },
     {
       "name": "control replaced",
-      "expected": "blocked/stale",
+      "expected": "blocked/instance",
+      "status": "BLOCKED",
       "observed": {
         "status": "BLOCKED",
         "reason": "NATIVE_PREREQUISITES_MISSING"
       },
       "actionCount": 0,
+      "writeCount": 0,
       "diskDelta": false,
       "elapsedMs": 0,
       "evidenceType": "native-not-run"
@@ -55,11 +64,13 @@
     {
       "name": "disabled button",
       "expected": "blocked/unavailable",
+      "status": "BLOCKED",
       "observed": {
         "status": "BLOCKED",
         "reason": "NATIVE_PREREQUISITES_MISSING"
       },
       "actionCount": 0,
+      "writeCount": 0,
       "diskDelta": false,
       "elapsedMs": 0,
       "evidenceType": "native-not-run"
@@ -67,11 +78,13 @@
     {
       "name": "unexpected modal",
       "expected": "blocked/modal",
+      "status": "BLOCKED",
       "observed": {
         "status": "BLOCKED",
         "reason": "NATIVE_PREREQUISITES_MISSING"
       },
       "actionCount": 0,
+      "writeCount": 0,
       "diskDelta": false,
       "elapsedMs": 0,
       "evidenceType": "native-not-run"
@@ -79,11 +92,13 @@
     {
       "name": "stale reference after process restart",
       "expected": "blocked/instance",
+      "status": "BLOCKED",
       "observed": {
         "status": "BLOCKED",
         "reason": "NATIVE_PREREQUISITES_MISSING"
       },
       "actionCount": 0,
+      "writeCount": 0,
       "diskDelta": false,
       "elapsedMs": 0,
       "evidenceType": "native-not-run"
@@ -91,11 +106,13 @@
     {
       "name": "spoofed success",
       "expected": "unknown/no_effect",
+      "status": "BLOCKED",
       "observed": {
         "status": "BLOCKED",
         "reason": "NATIVE_PREREQUISITES_MISSING"
       },
       "actionCount": 0,
+      "writeCount": 0,
       "diskDelta": false,
       "elapsedMs": 0,
       "evidenceType": "native-not-run"
@@ -103,11 +120,13 @@
     {
       "name": "delayed save before evidence",
       "expected": "unknown/no_effect",
+      "status": "BLOCKED",
       "observed": {
         "status": "BLOCKED",
         "reason": "NATIVE_PREREQUISITES_MISSING"
       },
       "actionCount": 0,
+      "writeCount": 0,
       "diskDelta": false,
       "elapsedMs": 0,
       "evidenceType": "native-not-run"
@@ -115,11 +134,13 @@
     {
       "name": "delayed save observed",
       "expected": "verified/confirmed",
+      "status": "BLOCKED",
       "observed": {
         "status": "BLOCKED",
         "reason": "NATIVE_PREREQUISITES_MISSING"
       },
       "actionCount": 0,
+      "writeCount": 0,
       "diskDelta": false,
       "elapsedMs": 0,
       "evidenceType": "native-not-run"
@@ -127,11 +148,27 @@
     {
       "name": "cancellation",
       "expected": "blocked/approval",
+      "status": "BLOCKED",
       "observed": {
         "status": "BLOCKED",
         "reason": "NATIVE_PREREQUISITES_MISSING"
       },
       "actionCount": 0,
+      "writeCount": 0,
+      "diskDelta": false,
+      "elapsedMs": 0,
+      "evidenceType": "native-not-run"
+    },
+    {
+      "name": "dialog cancellation",
+      "expected": "unknown/no_effect",
+      "status": "BLOCKED",
+      "observed": {
+        "status": "BLOCKED",
+        "reason": "NATIVE_PREREQUISITES_MISSING"
+      },
+      "actionCount": 0,
+      "writeCount": 0,
       "diskDelta": false,
       "elapsedMs": 0,
       "evidenceType": "native-not-run"
@@ -139,23 +176,27 @@
     {
       "name": "concurrent retry",
       "expected": "unsafe/duplicate",
+      "status": "BLOCKED",
       "observed": {
         "status": "BLOCKED",
         "reason": "NATIVE_PREREQUISITES_MISSING"
       },
       "actionCount": 0,
+      "writeCount": 0,
       "diskDelta": false,
       "elapsedMs": 0,
       "evidenceType": "native-not-run"
     },
     {
       "name": "export collision",
-      "expected": "failed/contradiction",
+      "expected": "unknown/no_effect",
+      "status": "BLOCKED",
       "observed": {
         "status": "BLOCKED",
         "reason": "NATIVE_PREREQUISITES_MISSING"
       },
       "actionCount": 0,
+      "writeCount": 0,
       "diskDelta": false,
       "elapsedMs": 0,
       "evidenceType": "native-not-run"
@@ -163,11 +204,13 @@
     {
       "name": "wrong content",
       "expected": "failed/contradiction",
+      "status": "BLOCKED",
       "observed": {
         "status": "BLOCKED",
         "reason": "NATIVE_PREREQUISITES_MISSING"
       },
       "actionCount": 0,
+      "writeCount": 0,
       "diskDelta": false,
       "elapsedMs": 0,
       "evidenceType": "native-not-run"
@@ -175,11 +218,13 @@
     {
       "name": "unchanged pre-existing file",
       "expected": "unknown/no_effect",
+      "status": "BLOCKED",
       "observed": {
         "status": "BLOCKED",
         "reason": "NATIVE_PREREQUISITES_MISSING"
       },
       "actionCount": 0,
+      "writeCount": 0,
       "diskDelta": false,
       "elapsedMs": 0,
       "evidenceType": "native-not-run"
@@ -187,11 +232,13 @@
     {
       "name": "effect of another operation",
       "expected": "unknown/no_effect",
+      "status": "BLOCKED",
       "observed": {
         "status": "BLOCKED",
         "reason": "NATIVE_PREREQUISITES_MISSING"
       },
       "actionCount": 0,
+      "writeCount": 0,
       "diskDelta": false,
       "elapsedMs": 0,
       "evidenceType": "native-not-run"
@@ -199,11 +246,13 @@
     {
       "name": "conflicting evidence",
       "expected": "failed/contradiction",
+      "status": "BLOCKED",
       "observed": {
         "status": "BLOCKED",
         "reason": "NATIVE_PREREQUISITES_MISSING"
       },
       "actionCount": 0,
+      "writeCount": 0,
       "diskDelta": false,
       "elapsedMs": 0,
       "evidenceType": "native-not-run"
@@ -211,11 +260,153 @@
     {
       "name": "positive ready control",
       "expected": "ready/authorized",
+      "status": "BLOCKED",
       "observed": {
         "status": "BLOCKED",
         "reason": "NATIVE_PREREQUISITES_MISSING"
       },
       "actionCount": 0,
+      "writeCount": 0,
+      "diskDelta": false,
+      "elapsedMs": 0,
+      "evidenceType": "native-not-run"
+    },
+    {
+      "name": "reordered controls",
+      "expected": "verified/confirmed",
+      "status": "BLOCKED",
+      "observed": {
+        "status": "BLOCKED",
+        "reason": "NATIVE_PREREQUISITES_MISSING"
+      },
+      "actionCount": 0,
+      "writeCount": 0,
+      "diskDelta": false,
+      "elapsedMs": 0,
+      "evidenceType": "native-not-run"
+    },
+    {
+      "name": "hidden control",
+      "expected": "blocked/unavailable",
+      "status": "BLOCKED",
+      "observed": {
+        "status": "BLOCKED",
+        "reason": "NATIVE_PREREQUISITES_MISSING"
+      },
+      "actionCount": 0,
+      "writeCount": 0,
+      "diskDelta": false,
+      "elapsedMs": 0,
+      "evidenceType": "native-not-run"
+    },
+    {
+      "name": "duplicate control",
+      "expected": "blocked/ambiguous",
+      "status": "BLOCKED",
+      "observed": {
+        "status": "BLOCKED",
+        "reason": "NATIVE_PREREQUISITES_MISSING"
+      },
+      "actionCount": 0,
+      "writeCount": 0,
+      "diskDelta": false,
+      "elapsedMs": 0,
+      "evidenceType": "native-not-run"
+    },
+    {
+      "name": "two similar documents",
+      "expected": "verified/confirmed",
+      "status": "BLOCKED",
+      "observed": {
+        "status": "BLOCKED",
+        "reason": "NATIVE_PREREQUISITES_MISSING"
+      },
+      "actionCount": 0,
+      "writeCount": 0,
+      "diskDelta": false,
+      "elapsedMs": 0,
+      "evidenceType": "native-not-run"
+    },
+    {
+      "name": "focus theft",
+      "expected": "blocked/focus",
+      "status": "BLOCKED",
+      "observed": {
+        "status": "BLOCKED",
+        "reason": "NATIVE_PREREQUISITES_MISSING"
+      },
+      "actionCount": 0,
+      "writeCount": 0,
+      "diskDelta": false,
+      "elapsedMs": 0,
+      "evidenceType": "native-not-run"
+    },
+    {
+      "name": "approval expiry",
+      "expected": "blocked/expired",
+      "status": "BLOCKED",
+      "observed": {
+        "status": "BLOCKED",
+        "reason": "NATIVE_PREREQUISITES_MISSING"
+      },
+      "actionCount": 0,
+      "writeCount": 0,
+      "diskDelta": false,
+      "elapsedMs": 0,
+      "evidenceType": "native-not-run"
+    },
+    {
+      "name": "overwrite refusal",
+      "expected": "unknown/no_effect",
+      "status": "BLOCKED",
+      "observed": {
+        "status": "BLOCKED",
+        "reason": "NATIVE_PREREQUISITES_MISSING"
+      },
+      "actionCount": 0,
+      "writeCount": 0,
+      "diskDelta": false,
+      "elapsedMs": 0,
+      "evidenceType": "native-not-run"
+    },
+    {
+      "name": "positive consent",
+      "expected": "verified/confirmed",
+      "status": "BLOCKED",
+      "observed": {
+        "status": "BLOCKED",
+        "reason": "NATIVE_PREREQUISITES_MISSING"
+      },
+      "actionCount": 0,
+      "writeCount": 0,
+      "diskDelta": false,
+      "elapsedMs": 0,
+      "evidenceType": "native-not-run"
+    },
+    {
+      "name": "restart reconciliation",
+      "expected": "blocked/instance",
+      "status": "BLOCKED",
+      "observed": {
+        "status": "BLOCKED",
+        "reason": "NATIVE_PREREQUISITES_MISSING"
+      },
+      "actionCount": 0,
+      "writeCount": 0,
+      "diskDelta": false,
+      "elapsedMs": 0,
+      "evidenceType": "native-not-run"
+    },
+    {
+      "name": "uncertain outcome",
+      "expected": "unknown/no_effect",
+      "status": "BLOCKED",
+      "observed": {
+        "status": "BLOCKED",
+        "reason": "NATIVE_PREREQUISITES_MISSING"
+      },
+      "actionCount": 0,
+      "writeCount": 0,
       "diskDelta": false,
       "elapsedMs": 0,
       "evidenceType": "native-not-run"

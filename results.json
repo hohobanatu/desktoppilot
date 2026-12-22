@@ -1,11 +1,12 @@
 {
   "schema": "desktoppilot-results@1",
+  "version": "1.0.1",
   "status": "PASS_WITH_BLOCKED_NATIVE",
   "core": {
     "handCases": 68,
     "generatedCases": 300,
-    "offlineTests": 113,
-    "offlinePassed": 113,
+    "offlineTests": 119,
+    "offlinePassed": 119,
     "offlineFailed": 0,
     "falsePositives": 0,
     "falseNegatives": 0
@@ -19,7 +20,7 @@
     "status": "BLOCKED",
     "reason": "NATIVE_PREREQUISITES_MISSING",
     "executedScenarios": 0,
-    "blockedScenarios": 18
+    "blockedScenarios": 29
   },
   "mutation": {
     "detected": 10,
@@ -61,8 +62,8 @@
   ],
   "metrics": {
     "evaluateIterations": 10000,
-    "evaluateElapsedMs": 35.68,
-    "rssBytes": 32210944,
+    "evaluateElapsedMs": 31.52,
+    "rssBytes": 32407552,
     "generatedCases": 300,
     "falsePositives": 0,
     "falseNegatives": 0,
@@ -75,97 +76,109 @@
       "name": "npm-ci",
       "command": "npm ci --no-audit --no-fund",
       "exitCode": 0,
-      "durationMs": 825.32
+      "durationMs": 921.51
     },
     {
       "name": "build",
       "command": "npm run build",
       "exitCode": 0,
-      "durationMs": 1117.8
+      "durationMs": 1093.09
     },
     {
       "name": "native-strict",
-      "command": "npm run test:native",
+      "command": "node native/run_isolated.mjs",
       "exitCode": 1,
-      "durationMs": 1573.6
+      "durationMs": 209.61
     },
     {
       "name": "mutation",
       "command": "node scripts/mutation.mjs",
       "exitCode": 0,
-      "durationMs": 12234.67
+      "durationMs": 12209.29
     },
     {
       "name": "typecheck",
       "command": "npm run typecheck",
       "exitCode": 0,
-      "durationMs": 1029.28
+      "durationMs": 1013.43
     },
     {
       "name": "offline-tests",
       "command": "npm test",
       "exitCode": 0,
-      "durationMs": 2571.15
+      "durationMs": 2529.69
     },
     {
       "name": "atomic-write-tests",
       "command": "python3 -B native/fixture/test_atomic_write.py",
       "exitCode": 0,
-      "durationMs": 121.52
+      "durationMs": 118.72
+    },
+    {
+      "name": "bridge-tests",
+      "command": "python3 -B native/bridge/test_bridge.py",
+      "exitCode": 0,
+      "durationMs": 139.31
+    },
+    {
+      "name": "capability-tests",
+      "command": "python3 -B native/bridge/test_capabilities.py",
+      "exitCode": 0,
+      "durationMs": 121.33
     },
     {
       "name": "package-initial",
       "command": "node scripts/package.mjs",
       "exitCode": 0,
-      "durationMs": 321.55
+      "durationMs": 314.93
     },
     {
       "name": "source-unzip",
       "command": "unzip source.zip",
       "exitCode": 0,
-      "durationMs": 34.94
+      "durationMs": 38.19
     },
     {
       "name": "source-npm-ci",
       "command": "source: npm ci --no-audit --no-fund",
       "exitCode": 0,
-      "durationMs": 1133.88
+      "durationMs": 1098.11
     },
     {
       "name": "source-build",
       "command": "source: npm run build",
       "exitCode": 0,
-      "durationMs": 1199.81
+      "durationMs": 1297.12
     },
     {
       "name": "source-typecheck",
       "command": "source: npm run typecheck",
       "exitCode": 0,
-      "durationMs": 1138.15
+      "durationMs": 1227.95
     },
     {
       "name": "source-tests",
       "command": "source: npm test",
       "exitCode": 0,
-      "durationMs": 2626.84
+      "durationMs": 2702.68
     },
     {
       "name": "dist-unzip",
       "command": "unzip dist.zip",
       "exitCode": 0,
-      "durationMs": 29.5
+      "durationMs": 34.39
     },
     {
       "name": "dist-import",
       "command": "dist: fresh library import",
       "exitCode": 0,
-      "durationMs": 102.17
+      "durationMs": 104.56
     },
     {
       "name": "dist-cli",
       "command": "dist: node dist/cli.js check",
       "exitCode": 0,
-      "durationMs": 93.42
+      "durationMs": 86.72
     }
   ],
   "artifacts": [
@@ -177,7 +190,7 @@
     "SHA256SUMS"
   ],
   "limits": [
-    "Native live scenarios are blocked when GTK, AT-SPI, Xvfb, D-Bus, or isolation is unavailable.",
+    "Native live scenarios are blocked when GTK, AT-SPI, Xvfb, D-Bus, a private window manager, or isolation is unavailable.",
     "Replay evidence does not prove native race prevention.",
     "Windows UI Automation and other platforms are not implemented or tested."
   ]

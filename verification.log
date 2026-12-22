@@ -1,23 +1,25 @@
-DesktopPilot 1.0 verification
-npm ci --no-audit --no-fund -> exit 0 (825.32 ms)
-npm run build -> exit 0 (1117.8 ms)
-npm run test:native -> exit 1 (1573.6 ms)
-node scripts/mutation.mjs -> exit 0 (12234.67 ms)
-npm run typecheck -> exit 0 (1029.28 ms)
-npm test -> exit 0 (2571.15 ms)
-python3 -B native/fixture/test_atomic_write.py -> exit 0 (121.52 ms)
-node scripts/package.mjs -> exit 0 (321.55 ms)
-unzip source.zip -> exit 0 (34.94 ms)
-source: npm ci --no-audit --no-fund -> exit 0 (1133.88 ms)
-source: npm run build -> exit 0 (1199.81 ms)
-source: npm run typecheck -> exit 0 (1138.15 ms)
-source: npm test -> exit 0 (2626.84 ms)
-unzip dist.zip -> exit 0 (29.5 ms)
-dist: fresh library import -> exit 0 (102.17 ms)
-dist: node dist/cli.js check -> exit 0 (93.42 ms)
-offline tests: 113/113 passed; 0 failed
+DesktopPilot 1.0.1 verification
+npm ci --no-audit --no-fund -> exit 0 (921.51 ms)
+npm run build -> exit 0 (1093.09 ms)
+node native/run_isolated.mjs -> exit 1 (209.61 ms)
+node scripts/mutation.mjs -> exit 0 (12209.29 ms)
+npm run typecheck -> exit 0 (1013.43 ms)
+npm test -> exit 0 (2529.69 ms)
+python3 -B native/fixture/test_atomic_write.py -> exit 0 (118.72 ms)
+python3 -B native/bridge/test_bridge.py -> exit 0 (139.31 ms)
+python3 -B native/bridge/test_capabilities.py -> exit 0 (121.33 ms)
+node scripts/package.mjs -> exit 0 (314.93 ms)
+unzip source.zip -> exit 0 (38.19 ms)
+source: npm ci --no-audit --no-fund -> exit 0 (1098.11 ms)
+source: npm run build -> exit 0 (1297.12 ms)
+source: npm run typecheck -> exit 0 (1227.95 ms)
+source: npm test -> exit 0 (2702.68 ms)
+unzip dist.zip -> exit 0 (34.39 ms)
+dist: fresh library import -> exit 0 (104.56 ms)
+dist: node dist/cli.js check -> exit 0 (86.72 ms)
+offline tests: 119/119 passed; 0 failed
 replay: 18/18 passed; duplicate writes: 0
-native: BLOCKED; executed: 0; blocked: 18; reason: NATIVE_PREREQUISITES_MISSING
+native: BLOCKED; executed: 0; blocked: 29; reason: NATIVE_PREREQUISITES_MISSING
 mutation: 10/10 detected
 clean source extraction path with spaces: true
 Final archives regenerate evidence.zip and SHA256SUMS after all checks
