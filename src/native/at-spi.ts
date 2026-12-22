@@ -3,6 +3,7 @@ import type { ChildProcessWithoutNullStreams } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import type { Observation } from '../core.js';
+import { normalizeTimeout } from '../approval.js';
 import type { OpaqueReference, ResolvedTarget, Snapshot } from '../port.js';
 import type { NativeTransport } from './adapter.js';
 import { assertNativeIsolation } from './isolation.js';
@@ -57,7 +58,8 @@ export class AtSpiTransport implements NativeTransport {
   }
 
   async waitFor(reference: OpaqueReference, deadline: number): Promise<Observation> {
-    const timeoutMs = Math.max(1, deadline - Date.now() + 1000);
+    const remaining = deadline - Date.now() + 1000;
+    const timeoutMs = Number.isFinite(remaining) ? Math.max(1, remaining) : remaining;
     return observationFromUnknown(await this.call('waitFor', { reference, deadline }, timeoutMs));
   }
 
@@ -76,13 +78,14 @@ export class AtSpiTransport implements NativeTransport {
 
   private call(method: string, params: Record<string, unknown>, timeoutMs = 5000): Promise<unknown> {
     if (this.closed && method !== 'close') return Promise.reject(new Error('AT-SPI transport is closed'));
+    const timeout = normalizeTimeout(timeoutMs);
     const id = this.nextId;
     this.nextId += 1;
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => {
         this.pending.delete(id);
         reject(new Error('AT-SPI bridge deadline exceeded'));
-      }, Math.max(1, timeoutMs));
+      }, Math.max(1, timeout));
       this.pending.set(id, { resolve, reject, timer });
       this.process.stdin.write(`${JSON.stringify({ id, method, params })}\n`, (error) => {
         if (error) {

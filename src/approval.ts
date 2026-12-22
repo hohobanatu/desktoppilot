@@ -1,7 +1,7 @@
 import type { Approval, Request } from './core.js';
 
 export class ApprovalError extends Error {
-  readonly code: 'CONSUME_REJECTED' | 'RESERVATION_CONFLICT' | 'DEADLINE_EXCEEDED';
+  readonly code: 'CONSUME_REJECTED' | 'RESERVATION_CONFLICT' | 'DEADLINE_EXCEEDED' | 'CAPACITY_EXCEEDED';
 
   constructor(code: ApprovalError['code']) {
     super(code);
@@ -55,10 +55,16 @@ export class ApprovalLedger {
   private readonly byRequest = new Map<string, Set<StoredTicket>>();
   private readonly reservations = new Set<string>();
 
-  constructor(private readonly now: () => number = Date.now) {}
+  constructor(private readonly now: () => number = Date.now, private readonly maxTickets = 1024) {
+    if (!Number.isSafeInteger(maxTickets) || maxTickets < 1) {
+      throw new TypeError('Approval capacity must be a positive safe integer');
+    }
+  }
 
   issue(request: Request, expires: number): Approval {
     if (!Number.isSafeInteger(expires) || expires < 0) throw new TypeError('Invalid expiry');
+    this.prune();
+    if (this.ticketCount >= this.maxTickets) throw new ApprovalError('CAPACITY_EXCEEDED');
     const approval: Approval = { request: cloneRequest(request), expires, allow: true, spent: false };
     const stored: StoredTicket = { request: cloneRequest(request), approval, revoked: false };
     this.tickets.set(approval, stored);
@@ -70,6 +76,7 @@ export class ApprovalLedger {
   }
 
   consume(request: Request, approval: Approval): Approval {
+    this.prune();
     const stored = this.tickets.get(approval);
     if (
       stored === undefined ||
@@ -87,6 +94,7 @@ export class ApprovalLedger {
   }
 
   revoke(request: Request): number {
+    this.prune();
     const group = this.byRequest.get(requestKey(request));
     if (group === undefined) return 0;
     let count = 0;
@@ -101,8 +109,10 @@ export class ApprovalLedger {
   }
 
   reserve(request: Request): () => void {
+    this.prune();
     const key = requestKey(request);
     if (this.reservations.has(key)) throw new ApprovalError('RESERVATION_CONFLICT');
+    if (this.reservations.size >= this.maxTickets) throw new ApprovalError('CAPACITY_EXCEEDED');
     this.reservations.add(key);
     let released = false;
     return () => {
@@ -114,12 +124,14 @@ export class ApprovalLedger {
   }
 
   cancel(request: Request): number {
+    this.prune();
     const revoked = this.revoke(request);
     this.reservations.delete(requestKey(request));
     return revoked;
   }
 
   reconcileRestart(instance: string): number {
+    this.prune();
     let count = 0;
     for (const group of this.byRequest.values()) {
       for (const stored of group) {
@@ -137,19 +149,50 @@ export class ApprovalLedger {
     return count;
   }
 
+  get trackedTickets(): number {
+    this.prune();
+    return this.ticketCount;
+  }
+
   get reserved(): number {
     return this.reservations.size;
   }
+
+  private get ticketCount(): number {
+    let count = 0;
+    for (const group of this.byRequest.values()) count += group.size;
+    return count;
+  }
+
+  private prune(): void {
+    const now = this.now();
+    for (const [key, group] of this.byRequest) {
+      for (const stored of [...group]) {
+        if (stored.approval.spent || stored.revoked || stored.approval.expires <= now) {
+          group.delete(stored);
+          this.tickets.delete(stored.approval);
+        }
+      }
+      if (group.size === 0) this.byRequest.delete(key);
+    }
+  }
+}
+
+export function normalizeTimeout(timeoutMs: number): number {
+  if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 0 || timeoutMs > 2_147_483_647) {
+    throw new RangeError('Invalid timeout');
+  }
+  return timeoutMs;
 }
 
 export async function withDeadline<T>(operation: Promise<T>, timeoutMs: number): Promise<T> {
-  if (!Number.isFinite(timeoutMs) || timeoutMs < 0) throw new TypeError('Invalid deadline');
+  const timeout = normalizeTimeout(timeoutMs);
   let timer: NodeJS.Timeout | undefined;
   try {
     return await Promise.race([
       operation,
       new Promise<never>((_resolve, reject) => {
-        timer = setTimeout(() => reject(new ApprovalError('DEADLINE_EXCEEDED')), timeoutMs);
+        timer = setTimeout(() => reject(new ApprovalError('DEADLINE_EXCEEDED')), timeout);
       }),
     ]);
   } finally {

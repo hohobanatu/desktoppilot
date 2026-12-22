@@ -6,6 +6,7 @@ import gi
 
 gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk
+from atomic_write import write_text_atomic
 
 SCRATCH = os.environ.get("DESKTOP_PILOT_SCRATCH_DIR")
 HOME = os.environ.get("HOME")
@@ -132,8 +133,7 @@ class EditorWindow(Gtk.Window):
         if self.wrong.get_active():
             content = "wrong content\n"
         path = os.path.join(SCRATCH, self.document + ".txt")
-        with open(path, "w", encoding="utf-8") as handle:
-            handle.write(content)
+        write_text_atomic(path, content)
         self.status.set_text("write finished")
         return False
 

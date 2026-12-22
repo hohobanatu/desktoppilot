@@ -211,6 +211,8 @@ const typecheck = run('typecheck', 'npm', ['run', 'typecheck']);
 requireResult(typecheck, 'typecheck');
 const offline = run('offline-tests', 'npm', ['test']);
 requireResult(offline, 'offline-tests');
+const atomicWrite = run('atomic-write-tests', 'python3', ['-B', 'native/fixture/test_atomic_write.py']);
+requireResult(atomicWrite, 'atomic-write-tests');
 
 const metricInput = scenarioInput({ approval: true });
 const metricStarted = performance.now();

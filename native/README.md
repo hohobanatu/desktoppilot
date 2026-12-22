@@ -38,4 +38,4 @@ It exits nonzero for missing prerequisites, missing isolation, zero scenarios, o
 
 ## Evidence
 
-The fixture writes only beneath `DESKTOP_PILOT_SCRATCH_DIR`. A separate observer reads those files and computes SHA-256 hashes. Fixture status labels and successful accessibility actions are not treated as disk proof. Native reports include expected result, observed result, action count, disk delta, elapsed time, and evidence type. Missing native coverage is reported separately from pure and replay counts.
+The fixture writes only beneath `DESKTOP_PILOT_SCRATCH_DIR`. Saves use a same-directory temporary file, flush and `fsync`, then `os.replace` so observers never read partial content; exports retain exclusive no-clobber creation. A separate observer reads those files and computes SHA-256 hashes. Fixture status labels and successful accessibility actions are not treated as disk proof. Native reports include expected result, observed result, action count, disk delta, elapsed time, and evidence type. Missing native coverage is reported separately from pure and replay counts. The atomic helper has an offline Python unit test at `native/fixture/test_atomic_write.py`.

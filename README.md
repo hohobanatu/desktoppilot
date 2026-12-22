@@ -46,7 +46,7 @@ import { evaluate, InvalidInputError } from 'desktoppilot';
 const result = evaluate(input);
 ```
 
-See `INTEGRATION.md` for the port interfaces, trust assumptions, host mappings, and portability gaps. See `AUDIT.md` for the final audit, web research, and prioritized enhancement decisions. GitHub Actions runs the same offline/package verification pipeline.
+See `INTEGRATION.md` for the port interfaces, trust assumptions, host mappings, and portability gaps. See `AUDIT.md` for the final and intermediate audits, web research, and prioritized enhancement decisions. GitHub Actions runs the same offline/package verification pipeline with actions pinned to full commit SHAs.
 
 ## Isolated native laboratory
 

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ApprovalError, ApprovalLedger, withDeadline } from '../dist/index.js';
+import { ApprovalError, ApprovalLedger, normalizeTimeout, withDeadline } from '../dist/index.js';
 
 const request = {
   task: 't', app: 'a', instance: 'p1', window: 'w', document: 'doc', revision: 4,
@@ -57,7 +57,46 @@ test('restart reconciliation revokes old process-lifetime tickets', () => {
   assert.equal(ledger.reconcileRestart('other'), 0);
 });
 
+test('approval history is bounded and settled tickets stay rejected', () => {
+  let now = 100;
+  const ledger = new ApprovalLedger(() => now, 1);
+  const first = ledger.issue(request, 101);
+  assert.equal(ledger.trackedTickets, 1);
+  assert.throws(
+    () => ledger.issue({ ...request, target: 'export' }, 101),
+    (error) => error instanceof ApprovalError && error.code === 'CAPACITY_EXCEEDED',
+  );
+  ledger.consume(request, first);
+  assert.equal(ledger.trackedTickets, 0);
+  assert.throws(() => ledger.consume(request, first), ApprovalError);
+  const second = ledger.issue(request, 102);
+  now = 102;
+  assert.equal(ledger.trackedTickets, 0);
+  assert.throws(() => ledger.consume(request, second), ApprovalError);
+});
+
+test('reservation capacity fails closed and recovers after release', () => {
+  const ledger = new ApprovalLedger(() => 100, 1);
+  const release = ledger.reserve(request);
+  assert.throws(
+    () => ledger.reserve({ ...request, target: 'export' }),
+    (error) => error instanceof ApprovalError && error.code === 'CAPACITY_EXCEEDED',
+  );
+  release();
+  assert.doesNotThrow(() => ledger.reserve({ ...request, target: 'export' })());
+  assert.throws(() => new ApprovalLedger(() => 100, 0), TypeError);
+});
+
+test('timeout validation rejects NaN, negative, fractional, and overflowing delays', () => {
+  assert.equal(normalizeTimeout(0), 0);
+  assert.equal(normalizeTimeout(2_147_483_647), 2_147_483_647);
+  for (const value of [Number.NaN, Number.POSITIVE_INFINITY, -1, 1.5, 2_147_483_648]) {
+    assert.throws(() => normalizeTimeout(value), RangeError);
+  }
+});
+
 test('deadline wait rejects instead of retrying', async () => {
+  await assert.rejects(withDeadline(Promise.resolve('ok'), Number.NaN), RangeError);
   await assert.rejects(withDeadline(new Promise(() => {}), 5), (error) => error instanceof ApprovalError && error.code === 'DEADLINE_EXCEEDED');
   assert.equal(await withDeadline(Promise.resolve('ok'), 100), 'ok');
 });

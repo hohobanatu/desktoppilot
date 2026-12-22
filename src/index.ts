@@ -34,7 +34,7 @@ export type {
   CompactResult,
   CompactSuccess,
 } from './snapshot.js';
-export { ApprovalError, ApprovalLedger, withDeadline } from './approval.js';
+export { ApprovalError, ApprovalLedger, normalizeTimeout, withDeadline } from './approval.js';
 export { NativeActionError, NativeLinuxPort } from './native/adapter.js';
 export type { NativeTransport } from './native/adapter.js';
 export { AtSpiTransport } from './native/at-spi.js';

@@ -11,8 +11,11 @@ async function walk(relative) {
   async function visit(directory, prefix) {
     for (const entry of await readdir(directory, { withFileTypes: true })) {
       const child = prefix ? `${prefix}/${entry.name}` : entry.name;
-      if (entry.isDirectory()) await visit(join(directory, entry.name), child);
-      else result.push(child);
+      if (entry.isDirectory()) {
+        if (entry.name !== '__pycache__') await visit(join(directory, entry.name), child);
+      } else if (!entry.name.endsWith('.pyc')) {
+        result.push(child);
+      }
     }
   }
   await visit(join(root, relative), relative);

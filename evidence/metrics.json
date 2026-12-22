@@ -1,7 +1,7 @@
 {
   "evaluateIterations": 10000,
-  "evaluateElapsedMs": 38.4,
-  "rssBytes": 32608256,
+  "evaluateElapsedMs": 39.02,
+  "rssBytes": 33202176,
   "generatedCases": 300,
   "falsePositives": 0,
   "falseNegatives": 0,

@@ -59,3 +59,39 @@ npm run verify
 ```
 
 `results.json`, `verification.log`, and `evidence/` contain the actual counts and native status. The strict native command remains nonzero when prerequisites or isolation are absent; it is not converted into a skipped pass.
+
+## Intermediate audit addendum
+
+This pass intentionally looked for new lifecycle, evidence-integrity, and supply-chain gaps rather than repeating the final-audit changes.
+
+### New findings and dispositions
+
+- **Approval lifecycle:** the ledger held strong references to settled tickets and could grow reservations without bound. It now lazily prunes spent, revoked, and expired tickets, caps tracked tickets and reservations at 1024 by default, and fails closed with `CAPACITY_EXCEEDED` when full. Consumed tickets remain rejected.
+- **Deadline handling:** native timer delays could be `NaN`, fractional, negative, or overflowing. `normalizeTimeout` now accepts only safe integer delays from 0 through 2,147,483,647 ms and is shared by deadline waits and the AT-SPI transport.
+- **Evidence integrity:** fixture Save could expose a partially written file to an independent observer. Saves now use a same-directory temporary file, flush and `fsync`, then `os.replace`; export retains its exclusive no-clobber behavior. The helper has a real Python unit test.
+- **CI supply chain:** workflow actions are pinned to full commit SHAs rather than mutable `v4` tags.
+- **Artifact hygiene:** the packager excludes `__pycache__` directories and `.pyc` files, and verification runs the Python test with bytecode writing disabled.
+
+### Intermediate enhancement priorities
+
+| Rank | Candidate | Impact | Effort | Risk | Decision |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Bound approval tickets and reservations | High | Medium | Low | **Integrated** in `ApprovalLedger`; capacity and reuse tests added. |
+| 2 | Normalize and validate timeout deadlines | High | Low | Low | **Integrated** in `normalizeTimeout`; invalid delays fail explicitly. |
+| 3 | Publish fixture saves atomically | Medium | Medium | Low | **Integrated** with a Python unit test; native GTK coverage remains blocked. |
+| 4 | Pin CI actions to immutable commits | High | Low | Low | **Integrated** in `.github/workflows/ci.yml`. |
+| 5 | Add a large malformed-input fuzz suite | Medium | Medium | Low | **Deferred:** current seeded and explicit malformed cases are sufficient for this increment; avoid test bloat. |
+| 6 | Duplicate transport validation in every port | Medium | Medium | Medium | **Rejected:** validation belongs at the AT-SPI boundary; duplicating it would create competing schemas. |
+| 7 | Replace exports atomically | Medium | Medium | High | **Rejected:** export must not clobber an existing file; exclusive creation is the correct control. |
+| 8 | Run a background approval-expiry timer | Medium | Medium | Medium | **Rejected:** lazy pruning avoids listener and process-cleanup debt. |
+| 9 | Add Windows UI Automation support | High | High | High | **Deferred:** still requires a real Windows adapter and Windows test evidence. |
+| 10 | Add coordinate or visual fallback | High | High | Very high | **Rejected:** conflicts with the reliability and isolation requirements. |
+
+### Intermediate research sources
+
+- [OWASP AI Agent Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html) — reference `VS2Iw7p6`: bind approval to the exact action and check/consume it atomically immediately before execution.
+- [Node.js timers documentation](https://nodejs.org/api/timers.html) — reference `cRiN8Yot`: documents coercion of `NaN`, fractional, and overflowing delays, motivating explicit validation.
+- [Python `os` documentation](https://docs.python.org/3/library/os.html) — reference `TCI4p32E`: documents atomic renaming when successful.
+- [GitHub Actions secure-use reference](https://docs.github.com/en/actions/reference/security/secure-use) — reference `JxrluZHs`: recommends pinning actions to full-length commit SHAs.
+
+The intermediate verification pipeline now includes the atomic-write unit test. Native GTK execution and hosted CI remain unverified in this environment.

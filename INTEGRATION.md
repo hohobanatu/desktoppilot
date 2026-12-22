@@ -57,7 +57,7 @@ References are opaque and bound to task, process lifetime (`instance`, not just 
 
 `SnapshotCompactor` produces bounded UTF-8 JSON full and delta snapshots. It includes opaque IDs, removals, focus, required actions, changed states, base ID, truncation, and measured byte counts. Secret node contents and labels are not serialized or retained in history. History is bounded to 32 states by default; pass a positive constructor bound to change it. A missing or evicted base returns `MISSING_BASE`; callers must perform a bounded full refresh. `BUDGET_TOO_SMALL` is an explicit result, and truncated results must be treated as incomplete observations.
 
-`ApprovalLedger` binds tickets to the complete request, provides at-most-once consumption, expiry, revocation, cancellation, concurrency reservations, and restart reconciliation. `withDeadline` bounds waits. A ticket is consumed before transport activation when a ledger is supplied to `NativeLinuxPort`; a lost response is never a reason to dispatch again.
+`ApprovalLedger` binds tickets to the complete request, provides at-most-once consumption, expiry, revocation, cancellation, concurrency reservations, and restart reconciliation. It lazily prunes settled or expired tickets and caps tracked tickets and reservations at 1024 by default; capacity exhaustion fails closed. `normalizeTimeout` accepts only safe integer delays from 0 through 2,147,483,647 ms, and `withDeadline` bounds waits. A ticket is consumed before transport activation when a ledger is supplied to `NativeLinuxPort`; a lost response is never a reason to dispatch again.
 
 ## Host mapping
 
