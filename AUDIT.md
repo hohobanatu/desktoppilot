@@ -71,6 +71,7 @@ This pass intentionally looked for new lifecycle, evidence-integrity, and supply
 - **Evidence integrity:** fixture Save could expose a partially written file to an independent observer. Saves now use a same-directory temporary file, flush and `fsync`, then `os.replace`; export retains its exclusive no-clobber behavior. The helper has a real Python unit test.
 - **CI supply chain:** workflow actions are pinned to full commit SHAs rather than mutable `v4` tags.
 - **Artifact hygiene:** the packager excludes `__pycache__` directories and `.pyc` files, and verification runs the Python test with bytecode writing disabled.
+- **Clean-checkout verification:** `verify.mjs` now runs `npm ci` and `npm run build` before importing `dist`; this fixes the hosted clean-checkout module-resolution failure and was reproduced locally after deleting `dist`.
 
 ### Intermediate enhancement priorities
 

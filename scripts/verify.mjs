@@ -95,6 +95,11 @@ const scenarioDefinitions = [
   { name: 'positive ready control', expected: 'ready/authorized' },
 ];
 
+const ci = run('npm-ci', 'npm', ['ci', '--no-audit', '--no-fund']);
+requireResult(ci, 'npm-ci');
+const build = run('build', 'npm', ['run', 'build']);
+requireResult(build, 'build');
+
 const { evaluate, SnapshotCompactor } = await import('../dist/index.js');
 const replayScenarios = scenarioDefinitions.map((definition) => {
   const started = performance.now();
@@ -203,10 +208,6 @@ try {
   failures.push('mutation-report');
 }
 
-const ci = run('npm-ci', 'npm', ['ci', '--no-audit', '--no-fund']);
-requireResult(ci, 'npm-ci');
-const build = run('build', 'npm', ['run', 'build']);
-requireResult(build, 'build');
 const typecheck = run('typecheck', 'npm', ['run', 'typecheck']);
 requireResult(typecheck, 'typecheck');
 const offline = run('offline-tests', 'npm', ['test']);
